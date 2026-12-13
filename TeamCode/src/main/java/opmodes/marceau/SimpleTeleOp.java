@@ -4,7 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
@@ -14,19 +14,18 @@ import utils.TelemetryHandler;
 @TeleOp(name = "Marceau's TeleOp", group = GroupConstants.MARCEAU_GROUP)
 public class SimpleTeleOp extends OpMode {
     public static double SPEED_COEFF = 1;
-    private DcMotor fl;
-    private DcMotor fr;
-    private DcMotor bl;
-    private DcMotor br;
-    public static double SPEED_COEFF = 1;
+    private DcMotorEx fl;
+    private DcMotorEx fr;
+    private DcMotorEx bl;
+    private DcMotorEx br;
 
     @Override
     public void init() {
         TelemetryHandler.addLine("- Hello, I am SimpleTeleOp");
-        fl = hardwareMap.get(DcMotor.class, "fl");
-        fr = hardwareMap.get(DcMotor.class, "fr");
-        bl = hardwareMap.get(DcMotor.class, "bl");
-        br = hardwareMap.get(DcMotor.class, "br");
+        fl = hardwareMap.get(DcMotorEx.class, "fl");
+        fr = hardwareMap.get(DcMotorEx.class, "fr");
+        bl = hardwareMap.get(DcMotorEx.class, "bl");
+        br = hardwareMap.get(DcMotorEx.class, "br");
     }
 
     @Override
@@ -39,12 +38,9 @@ public class SimpleTeleOp extends OpMode {
         bl.setPower(forward + strafe - turn);
         br.setPower(forward - strafe + turn);
 
-        double motorTurn = gamepad1.right_stick_x;
-        fl.setPower(-motorTurn * SPEED_COEFF);
-        fr.setPower(motorTurn * SPEED_COEFF);
-        bl.setPower(-motorTurn * SPEED_COEFF);
-        br.setPower(motorTurn * SPEED_COEFF);
-
+        TelemetryHandler.addData(" ->Forward:", forward);
+        TelemetryHandler.addData(" ->Strafe:", strafe);
+        TelemetryHandler.addData(" ->Turn:", turn);
         TelemetryHandler.addData("  ->Front Left :", fl.getPower());
         TelemetryHandler.addData("  ->Front Right :", fr.getPower());
         TelemetryHandler.addData("  ->Back Left :", bl.getPower());
