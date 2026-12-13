@@ -13,7 +13,7 @@ import utils.TelemetryHandler;
 @Configurable
 @TeleOp(name = "Marceau's TeleOp", group = GroupConstants.MARCEAU_GROUP)
 public class SimpleTeleOp extends OpMode {
-
+    public static double SPEED_COEFF = 1;
     private DcMotor fl;
     private DcMotor fr;
     private DcMotor bl;
