@@ -38,6 +38,13 @@ public class SimpleTeleOp extends OpMode {
         bl.setPower(forward + strafe - turn);
         br.setPower(forward - strafe + turn);
 
+        double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1.0);
+
+        fl.setPower(((forward - strafe - turn) / denominator) * SPEED_COEFF);
+        fr.setPower(((forward + strafe + turn) / denominator) * SPEED_COEFF);
+        bl.setPower(((forward + strafe - turn) / denominator) * SPEED_COEFF);
+        br.setPower(((forward - strafe + turn) / denominator) * SPEED_COEFF);
+
         TelemetryHandler.addData(" ->Forward:", forward);
         TelemetryHandler.addData(" ->Strafe:", strafe);
         TelemetryHandler.addData(" ->Turn:", turn);
