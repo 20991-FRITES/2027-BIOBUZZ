@@ -31,11 +31,13 @@ public class SimpleTeleOp extends OpMode {
 
     @Override
     public void loop() {
-        double motorPower = -gamepad1.left_stick_y;
-        fl.setPower(motorPower * SPEED_COEFF);
-        fr.setPower(motorPower * SPEED_COEFF);
-        bl.setPower(motorPower * SPEED_COEFF);
-        br.setPower(motorPower * SPEED_COEFF);
+        double forward = -gamepad1.left_stick_y;
+        double strafe = gamepad1.left_stick_x;
+        double turn = gamepad1.right_stick_x;
+        fl.setPower(forward - strafe - turn);
+        fr.setPower(forward + strafe + turn);
+        bl.setPower(forward + strafe - turn);
+        br.setPower(forward - strafe + turn);
 
         double motorTurn = gamepad1.right_stick_x;
         fl.setPower(-motorTurn * SPEED_COEFF);
