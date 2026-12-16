@@ -20,7 +20,7 @@ All the main code is located in [TeamCode/src/main/java](/TeamCode/src/main/java
 configuration and libraries. There, you will find the following main packages:
 
 - `config` Contains constants for all parts of the code. Constants for different parts are organized
-  into separate files. Each config class defined is marked as `@Config @Configurable`, which makes
+  into separate files. Each config class defined is marked as `@Config`, which makes
   it possible to temporarily modify constants directly from the FTC Dashboard to experiment and
   debug.
 - `logic` Contains all the high-level code. This includes the positioning system, field state

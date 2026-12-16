@@ -1,14 +1,12 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.geometry.Pose2D;
 import utils.geometry.Position2D;
 
 @Config
-@Configurable
 public class FieldConfig {
     /* --- Dimensions --- */
     public static Distance FIELD_SIZE = Distance.fromInches(144);

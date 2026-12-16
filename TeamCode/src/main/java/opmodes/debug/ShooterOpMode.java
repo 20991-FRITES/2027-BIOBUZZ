@@ -1,7 +1,6 @@
 package opmodes.debug;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -20,7 +19,6 @@ import utils.pidfl.PIDFLControllerMotor;
     group = GroupConstants.TEST_MODES_GROUP
 )
 @Config
-@Configurable
 public class ShooterOpMode extends LinearOpMode {
     private GamepadController gamepad;
 
@@ -58,7 +56,7 @@ public class ShooterOpMode extends LinearOpMode {
 
         gamepad = new GamepadController(new ElapsedTime(), gamepad1);
 
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, "fw");
+        flywheelMotor = hardwareMap.get(DcMotorEx.class, "shooter");
         flywheelMotor.setMode(
             DcMotor.RunMode.RUN_WITHOUT_ENCODER
         ); // Important to avoid an extra PID layer

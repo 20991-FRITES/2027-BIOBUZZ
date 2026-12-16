@@ -2,7 +2,6 @@ package opmodes.debug;
 
 import androidx.annotation.Nullable;
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -16,7 +15,6 @@ import utils.TelemetryHandler;
     group = GroupConstants.TEST_MODES_GROUP
 )
 @Config
-@Configurable
 public class IndependentActuatorTest extends OpMode {
     public static String TEST_MOTOR_ID = "test_motor";
     public static String TEST_SERVO_ID = "test_servo";

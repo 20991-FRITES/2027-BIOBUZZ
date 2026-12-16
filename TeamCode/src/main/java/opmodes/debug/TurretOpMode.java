@@ -1,7 +1,6 @@
 package opmodes.debug;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -20,7 +19,6 @@ import utils.geometry.Angle;
     group = GroupConstants.TEST_MODES_GROUP
 )
 @Config
-@Configurable
 public class TurretOpMode extends LinearOpMode {
     public static double REVOLUTIONS_PER_SECOND = 1.0;
 

@@ -1,14 +1,12 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.pidfl.PIDFLCoefficients;
 
 @Config
-@Configurable
 public class MovementConfig {
     public static double FRONT_LEFT_COEFF = 1;
     public static double FRONT_RIGHT_COEFF = 1;

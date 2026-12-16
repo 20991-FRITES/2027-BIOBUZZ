@@ -1,14 +1,12 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.geometry.Vector2D;
 import utils.pidfl.PIDFLCoefficients;
 
 @Config
-@Configurable
 public class ShooterConfig {
     public static PIDFLCoefficients FLYWHEEL_PID = new PIDFLCoefficients(0.015, 0, 0, 0.55, 0);
     public static double FLYWHEEL_ERROR_MARGIN = 15.0;

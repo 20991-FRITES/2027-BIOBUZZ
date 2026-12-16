@@ -1,12 +1,10 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import modules.sensor.GoBildaPinpointDriver;
 import utils.geometry.Distance;
 
 @Config
-@Configurable
 public class OdometryConfig {
     public static Distance ENCODER_X_Y_OFFSET = Distance.fromMillimeters(-110.4);
     public static Distance ENCODER_Y_X_OFFSET = Distance.fromMillimeters(87.1);

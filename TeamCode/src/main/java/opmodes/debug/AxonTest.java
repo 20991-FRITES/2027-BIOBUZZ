@@ -1,7 +1,6 @@
 package opmodes.debug;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -14,7 +13,6 @@ import utils.TelemetryHandler;
     group = GroupConstants.TEST_MODES_GROUP
 )
 @Config
-@Configurable
 public class AxonTest extends LinearOpMode {
     public static String AXON_ID = "axon";
     public static String AXON_ENCODER_ID = "encoder";

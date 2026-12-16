@@ -1,13 +1,11 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import modules.sensor.GamepadController.Button;
 import modules.sensor.GamepadController.ButtonMapping;
 import modules.sensor.GamepadController.PressType;
 
 @Config
-@Configurable
 /// Contains button mappings for manual opmode.
 public class ManualOpModeMappings {
     // Movement

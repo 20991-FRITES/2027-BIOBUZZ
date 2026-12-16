@@ -1,7 +1,6 @@
 package opmodes.debug;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import logic.position.LimelightHandler;
@@ -17,7 +16,6 @@ import utils.geometry.Pose2D;
     group = GroupConstants.DEBUGGER_MODES_GROUP
 )
 @Config
-@Configurable
 public class CameraLocalizerOpMode extends LinearOpMode {
     private LimelightHandler limelightHandler;
 

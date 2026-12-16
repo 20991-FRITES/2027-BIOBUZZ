@@ -1,12 +1,10 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 import utils.geometry.Distance;
 import utils.geometry.Vector2D;
 
 @Config
-@Configurable
 public class HardwareConfig {
     // ---
     // IDs

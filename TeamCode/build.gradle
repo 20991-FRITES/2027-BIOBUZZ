@@ -62,15 +62,14 @@ dependencies {
     implementation project(':FtcRobotController')
 
     implementation 'com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0'
-    implementation 'com.bylazar:fullpanels:1.0.20'
 
     // PedroPathing 3.0.0 introduces tons of breaking changes, but nothing is documented.
     // Screw them.
     implementation('com.pedropathing:ftc:2.1.2') {
-        exclude group: 'com.acmerobotics.dashboard'
+        exclude group: 'com.acmerobotics.slothboard'
     }
     implementation('com.pedropathing:telemetry:1.0.0') {
-        exclude group: 'com.acmerobotics.dashboard'
+        exclude group: 'com.acmerobotics.slothboard'
     }
 
     implementation 'org.openftc:easyopencv:1.7.3'
@@ -80,5 +79,3 @@ dependencies {
 configurations.implementation {
     exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
 }
-
-

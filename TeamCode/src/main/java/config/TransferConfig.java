@@ -1,10 +1,8 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.bylazar.configurables.annotations.Configurable;
 
 @Config
-@Configurable
 public class TransferConfig {
     public static double MOVING_SPEED = 1.0;
 
