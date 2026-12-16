@@ -43,6 +43,7 @@ public class AxonTest extends LinearOpMode {
 
     private void runStep() {
         axon.setPosition(AXON_POS);
+        TelemetryHandler.addData("Target pos", AXON_POS);
         TelemetryHandler.addData("Encoder voltage", encoder.getVoltage());
         TelemetryHandler.addData("Encoder max voltage", encoder.getMaxVoltage());
         TelemetryHandler.addData("Ratio", encoder.getVoltage() / encoder.getMaxVoltage());

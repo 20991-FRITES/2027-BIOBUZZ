@@ -1,6 +1,5 @@
 package modules.actuator;
 
-import static config.ShooterConfig.CALIBRATION_HOOD_CHANGE_OFFSET;
 import static config.ShooterConfig.CALIBRATION_SPEED_CHANGE_OFFSET;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -9,6 +8,7 @@ import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Map;
 import utils.TelemetryHandler;
+import utils.geometry.Angle;
 import utils.geometry.Distance;
 
 public class ShooterCalibrator extends Shooter {
@@ -19,7 +19,9 @@ public class ShooterCalibrator extends Shooter {
     public ShooterCalibrator(DcMotorEx motor, Servo hoodServo) { super(motor, hoodServo); }
 
     @Override
-    public void update(Distance horizontalShootingDistance) {}
+    public void update(Distance horizontalShootingDistance, Angle hoodTargetAngle) {
+        setHoodTargetExitAngle(hoodTargetAngle);
+    }
 
     public void speedup() { setTargetVelocity(targetVelocity() + CALIBRATION_SPEED_CHANGE_OFFSET); }
 
@@ -33,14 +35,6 @@ public class ShooterCalibrator extends Shooter {
 
     public void fastSlowdown() {
         setTargetVelocity(targetVelocity() - 2 * CALIBRATION_SPEED_CHANGE_OFFSET);
-    }
-
-    public void hoodUp() {
-        setHoodTargetPosition(targetHoodPosition() + CALIBRATION_HOOD_CHANGE_OFFSET);
-    }
-
-    public void hoodDown() {
-        setHoodTargetPosition(targetHoodPosition() - CALIBRATION_HOOD_CHANGE_OFFSET);
     }
 
     public void saveCurrentCalibrationData(Distance target2dDistance) {

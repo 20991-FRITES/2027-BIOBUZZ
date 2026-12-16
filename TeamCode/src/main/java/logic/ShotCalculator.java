@@ -1,5 +1,6 @@
 package logic;
 
+import config.FieldConfig;
 import config.ShooterConfig;
 import logic.field.PlayingField;
 import logic.position.RobotPosition;
@@ -20,8 +21,9 @@ public class ShotCalculator {
     private final Team team;
 
     private Vector2D computedShotVector;
+    private Angle computedHoodAngle;
 
-    boolean usingMovingShot = false;
+    boolean usingMovingShot = true;
 
     public ShotCalculator(RobotPosition robotPosition, Team team) {
         this.robotPosition = robotPosition;
@@ -31,11 +33,12 @@ public class ShotCalculator {
     /** Updates the shot vector based on the robot's current velocity and pose. */
     public void update() {
         if (usingMovingShot)
-            computedShotVector = computeMovingShotVector();
+            computeMovingShotVector();
         else
-            computedShotVector = computeStationaryShotVector();
+            computeStationaryShotVector();
 
         TelemetryHandler.addData("Computed shot vector", computedShotVector.toString());
+        TelemetryHandler.addData("Computed hood angle", computedHoodAngle.toString());
     }
 
     /** Gets the computed shot vector. Should be called after update(). */
@@ -53,16 +56,17 @@ public class ShotCalculator {
      */
     public Angle getShotAngle() { return computedShotVector.direction(); }
 
+    /** Gets the target hood angle for the computed shot. Should be called after update(). */
+    public Angle getHoodAngle() { return computedHoodAngle; }
+
     /**
      * Toggles between using the moving shot calculation and the stationary shot
      * calculation.
      */
     public void toggleUsingMovingShot() { usingMovingShot = !usingMovingShot; }
 
-    private Vector2D computeMovingShotVector() {
-        throw new IllegalStateException("computeMovingShotVector is not yet implemented.");
-
-        /*TelemetryHandler.addLine("Using moving shot calculation");
+    private void computeMovingShotVector() {
+        TelemetryHandler.addLine("Using moving shot calculation");
 
         final double g = 9.81; // gravitational acceleration in m/s^2
 
@@ -71,9 +75,11 @@ public class ShotCalculator {
         Angle correctionAngle = velocityAngle.negate();
         shooterLinearVelocity = shooterLinearVelocity.rotate(correctionAngle);
 
-        Angle theta = ShooterConfig.SHOOTER_ANGLE;
+        Angle theta = FieldConfig.GOAL_NORMAL_ANGLE;
+        // TODO: this depends on hood angle, is it negligible?
         Distance shooterTopHeight = ShooterConfig.SHOOTER_TOP_HEIGHT;
-        Distance goalHeight = FieldConfig.GOAL_HEIGHT;
+        Distance goalHeight = FieldConfig.GOAL_ENTRY_HEIGHT;
+        // TODO: this depends on turret angle, is it negligible?
         Position2D shooterPos = shooterPos().rotateAroundOrigin(correctionAngle);
         Position2D goalPos = goalPos().rotateAroundOrigin(correctionAngle);
 
@@ -82,24 +88,28 @@ public class ShotCalculator {
         double dx = dHorizontal.magnitude().toMeters();
         double dy = goalHeight.subtract(shooterTopHeight).toMeters();
 
-        double ballSpeed = dx * Math.sqrt(g / (2 * (dx * theta.tan() - dy)));
+        double ballSpeed = dx * Math.sqrt(g / (2 * (dx * theta.tan() + dy)));
         double robotSpeed = shooterLinearVelocity.magnitude().toMeters();
 
         double shootSpeed = Math.sqrt(
             ballSpeed * ballSpeed - 2 * robotSpeed * ballSpeed * phi.cos() + robotSpeed * robotSpeed
         );
+        // TODO: bug -> this does not give the correct virtual shooting distance
         double shootDistance = shootSpeed * dx / ballSpeed;
         double shootAngle = Math.atan2(ballSpeed * phi.sin(), ballSpeed * phi.cos() - robotSpeed);
 
         Distance norm = Distance.fromMeters(shootDistance);
         Angle argument = Angle.fromRadians(shootAngle);
+        computedShotVector = new Vector2D(norm, argument).rotate(velocityAngle);
 
-        return new Vector2D(norm, argument).rotate(velocityAngle);*/
+        // TODO: bug -> this calculates in the field's frame of reference, should be robot's
+        computedHoodAngle = Angle.fromRadians(Math.atan(theta.tan() + 2 * dy / dx));
     }
 
-    private Vector2D computeStationaryShotVector() {
+    private void computeStationaryShotVector() {
         TelemetryHandler.addLine("Using stationary shot calculation");
-        return goalPos().subtract(shooterPos());
+        computedShotVector = goalPos().subtract(shooterPos());
+        computedHoodAngle = ShooterConfig.HOOD_DEFAULT_ANGLE;
     }
 
     private Position2D shooterPos() {

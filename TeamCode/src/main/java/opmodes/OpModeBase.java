@@ -120,13 +120,11 @@ public abstract class OpModeBase extends LinearOpMode {
         robotPosition.updatePose();
 
         shotCalculator.update();
-        shooter.update(shotCalculator.getShotMagnitude());
+        shooter.update(shotCalculator.getShotMagnitude(), shotCalculator.getHoodAngle());
 
-        System.out.println("Robot Pose: " + robotPosition.getPose().toString());
-        TelemetryHandler.addData(
-            "Shooting target distance", shotCalculator.getShotMagnitude().toString()
-        );
-        TelemetryHandler.addData("Shooting target angle", shotCalculator.getShotAngle().toString());
+        TelemetryHandler.addData("Shooting target distance", shotCalculator.getShotMagnitude());
+        TelemetryHandler.addData("Shooting target angle", shotCalculator.getShotAngle());
+        TelemetryHandler.addData("Hood target angle", shotCalculator.getHoodAngle());
     }
 
     protected void log() {

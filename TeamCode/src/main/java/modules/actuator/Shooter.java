@@ -5,8 +5,11 @@ import static config.ShooterConfig.FLYWHEEL_MAX_VELOCITY;
 import static config.ShooterConfig.FLYWHEEL_PID;
 import static config.ShooterConfig.FLYWHEEL_STABLE_THRESHOLD;
 import static config.ShooterConfig.HOOD_ERROR_MARGIN;
-import static config.ShooterConfig.HOOD_MAX_POSITION;
-import static config.ShooterConfig.HOOD_MIN_POSITION;
+import static config.ShooterConfig.HOOD_MAX_ANGLE;
+import static config.ShooterConfig.HOOD_RESET_ANGLE;
+import static config.ShooterConfig.HOOD_RESET_POSITION;
+import static config.ShooterConfig.HOOD_SERVO_RANGE;
+import static config.ShooterConfig.SERVO_TO_HOOD_RATIO;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -15,6 +18,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import java.util.HashMap;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import utils.TelemetryHandler;
+import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.pidfl.PIDFLControllerMotor;
 
@@ -25,7 +29,7 @@ public class Shooter implements RobotActuatorModule {
     private final PIDFLControllerMotor motorPIDController;
 
     private double motorTargetVelocity;
-    private double hoodTargetPosition;
+    private double hoodTargetPosition = HOOD_RESET_POSITION;
 
     private boolean isRunning = false;
 
@@ -48,7 +52,7 @@ public class Shooter implements RobotActuatorModule {
     @Override
     public void apply() {
         double motorVel = 0.0;
-        double hoodPos = 0.0;
+        double hoodPos = HOOD_RESET_POSITION;
 
         if (isRunning) {
             motorVel = motorTargetVelocity;
@@ -70,17 +74,29 @@ public class Shooter implements RobotActuatorModule {
     public void off() { isRunning = false; }
 
     protected void setTargetVelocity(double value) { motorTargetVelocity = value; }
-    protected void setHoodTargetPosition(double value) {
-        if (value < HOOD_MIN_POSITION || value > HOOD_MAX_POSITION)
-            throw new IllegalArgumentException("Illegal hood position: " + value);
 
-        hoodTargetPosition = value;
+    /** Sets the target position for the hood servo based on the desired exit angle. */
+    protected void setHoodTargetExitAngle(Angle exitAngle) {
+        if (exitAngle.toDegrees() < HOOD_RESET_ANGLE.toDegrees()
+            || exitAngle.toDegrees() > HOOD_MAX_ANGLE.toDegrees())
+            throw new IllegalArgumentException("Illegal hood angle: " + exitAngle);
+
+        Angle delta = exitAngle.subtract(HOOD_RESET_ANGLE);
+        Angle range = HOOD_SERVO_RANGE.multiply(SERVO_TO_HOOD_RATIO);
+        double target = HOOD_RESET_POSITION + delta.ratio(range);
+        if (target < 0 || target > 1)
+            throw new IllegalArgumentException(
+                "Illegal hood position: " + target + " for exit angle: " + exitAngle
+            );
+
+        hoodTargetPosition = target;
     }
 
-    /// Update motor power using a value interpolated from target distance.
-    public void update(Distance horizontalShootingDistance) {
+    /// Update motor power using a value interpolated from target distance, and hood position to
+    /// achieve a `hoodTargetAngle` ball exit angle.
+    public void update(Distance horizontalShootingDistance, Angle hoodTargetAngle) {
         setTargetVelocity(computeVelocity(horizontalShootingDistance));
-        setHoodTargetPosition(0.1);
+        setHoodTargetExitAngle(hoodTargetAngle);
     }
 
     protected double velocity() { return motor.getVelocity(); }
@@ -89,11 +105,10 @@ public class Shooter implements RobotActuatorModule {
     protected double targetHoodPosition() { return hoodTargetPosition; }
 
     public boolean isReadyToShoot() {
-        double hoodError = Math.abs(
-            hoodServo.getPosition() - hoodTargetPosition
-        ); // TODO: hoodServo.getPosition() is probably meaningless
-        return motorPIDController.isStableAtTarget(FLYWHEEL_ERROR_MARGIN, FLYWHEEL_STABLE_THRESHOLD)
-            && Math.abs(velocity()) >= 100 // Not stopped
+        // TODO: hoodServo.getPosition() is probably meaningless
+        double hoodError = Math.abs(hoodServo.getPosition() - hoodTargetPosition);
+        return isRunning
+            & motorPIDController.isStableAtTarget(FLYWHEEL_ERROR_MARGIN, FLYWHEEL_STABLE_THRESHOLD)
             && hoodError <= HOOD_ERROR_MARGIN;
     }
 

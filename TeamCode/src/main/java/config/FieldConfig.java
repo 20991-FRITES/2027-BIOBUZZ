@@ -21,6 +21,7 @@ public class FieldConfig {
         FIELD_SIZE.halve().subtract(Distance.fromMillimeters(647.5 / 2)),
         FIELD_SIZE.halve().subtract(Distance.fromMillimeters(1090.0 / 2 - 355.5 / 4))
     );
+    public static Angle GOAL_NORMAL_ANGLE = Angle.fromDegrees(30);
 
     public static Pose2D RED_START_POSE = new Pose2D(
         TILE_SIZE.multiply(2).add(HardwareConfig.ROBOT_SIZE.getY().halve()),

@@ -94,10 +94,6 @@ public class ShooterCalibrationOpMode extends OpModeBase {
             shooter().slowdown();
         if (gamepadController.isLongPressed(GamepadController.Button.A))
             shooter().fastSlowdown();
-        if (gamepadController.isPressed(GamepadController.Button.DPAD_UP))
-            shooter().hoodUp();
-        if (gamepadController.isPressed(GamepadController.Button.DPAD_DOWN))
-            shooter().hoodDown();
 
         if (gamepadController.isPressed(GamepadController.Button.B)) {
             Distance targetDistance =
