@@ -18,8 +18,6 @@ import utils.geometry.Velocity2D;
 public class RobotPosition {
     private static RobotPosition instance;
 
-    private final FtcDashboard dashboard = FtcDashboard.getInstance();
-
     private final LimelightHandler limelightHandler;
     private final OdometryHandler odometryHandler;
 
@@ -107,7 +105,7 @@ public class RobotPosition {
 
         TelemetryHandler.addData("Odometry displacement", odometryDelta.toString());
         TelemetryHandler.addData("Computed pose", pose.toString());
-        renderFieldOverlayInDashboard();
+        renderFieldOverlayInDashboard(pose);
     }
 
     /// Gets the current robot pose as a Pose2D
@@ -147,7 +145,7 @@ public class RobotPosition {
 
     public LimelightHandler getLimelightHandler() { return limelightHandler; }
 
-    private void renderFieldOverlayInDashboard() {
+    public static void renderFieldOverlayInDashboard(Pose2D pose) {
         TelemetryPacket packet = new TelemetryPacket();
 
         packet.fieldOverlay().drawImage("/images/field.png", 0, 0, 144, 144);
@@ -164,6 +162,6 @@ public class RobotPosition {
         packet.fieldOverlay().setStroke("green").strokeLine(
             robotXInches, robotYInches, endXInches, endYInches
         );
-        dashboard.sendTelemetryPacket(packet);
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
     }
 }
