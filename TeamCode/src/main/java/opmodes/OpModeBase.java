@@ -1,9 +1,12 @@
 package opmodes;
 
 import com.pedropathing.follower.Follower;
+import com.qualcomm.hardware.lynx.LynxDcMotorController;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.hardware.lynx.LynxServoController;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import config.HardwareConfig;
 import java.util.List;
@@ -18,13 +21,15 @@ import modules.actuator.Transfer;
 import modules.sensor.BatteryMonitor;
 import modules.sensor.GamepadController;
 import pedropathing.Constants;
+import utils.LynxModuleEx;
 import utils.TelemetryHandler;
+import utils.servo.AxonMini;
 import utils.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;
 
-    protected List<LynxModule> hubs;
+    protected List<LynxModuleEx> hubs;
 
     protected final Team team;
     protected final boolean useFarStartPose;
@@ -56,10 +61,18 @@ public abstract class OpModeBase extends LinearOpMode {
         TelemetryHandler.instantiate(telemetry);
 
         // For better performance, update only once per frame
-        hubs = hardwareMap.getAll(LynxModule.class);
-        for (LynxModule hub : hubs) {
-            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        hubs = hardwareMap.getAll(LynxModuleEx.class);
+        for (LynxModuleEx hub : hubs) {
+            hub.setBulkCachingMode(LynxModuleEx.BulkCachingMode.MANUAL);
         }
+
+        LynxModuleEx controlHub = hubs.get(0);
+        LynxModuleEx expansionHub = hubs.get(1);
+
+        AxonMini axon = new AxonMini(controlHub.getController(LynxServoController.class), 0);
+
+        DcMotorImplEx ex =
+            new DcMotorImplEx(controlHub.getController(LynxDcMotorController.class), 1);
 
         runtime = new ElapsedTime();
 
