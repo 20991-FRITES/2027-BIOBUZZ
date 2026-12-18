@@ -66,14 +66,6 @@ public abstract class OpModeBase extends LinearOpMode {
             hub.setBulkCachingMode(LynxModuleEx.BulkCachingMode.MANUAL);
         }
 
-        LynxModuleEx controlHub = hubs.get(0);
-        LynxModuleEx expansionHub = hubs.get(1);
-
-        AxonMini axon = new AxonMini(controlHub.getController(LynxServoController.class), 0);
-
-        DcMotorImplEx ex =
-            new DcMotorImplEx(controlHub.getController(LynxDcMotorController.class), 1);
-
         runtime = new ElapsedTime();
 
         robotPosition =
