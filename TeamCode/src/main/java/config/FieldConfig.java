@@ -14,10 +14,12 @@ public class FieldConfig {
 
     /// Height of the center of the goal seen from the entry plane.
     public static Distance GOAL_ENTRY_HEIGHT = Distance.fromMillimeters(1359.0 + 307.0 / 2);
-    /// Position of the center of the goal seen from the entry plane.
-    public static Position2D RED_FRONT_GOAL_ENTRY_POS = new Position2D(
+    /// Pose of the center of the goal seen from the entry plane. The heading is the orientation of
+    /// the goal in the ground plane.
+    public static Pose2D RED_FRONT_GOAL_ENTRY_POSE = new Pose2D(
         FIELD_SIZE.halve().subtract(Distance.fromMillimeters(647.5 / 2)),
-        FIELD_SIZE.halve().subtract(Distance.fromMillimeters(1090.0 / 2 - 355.5 / 4))
+        FIELD_SIZE.halve().subtract(Distance.fromMillimeters(1090.0 / 2 - 355.5 / 4)),
+        Angle.fromDegrees(-90)
     );
     public static Angle GOAL_NORMAL_ANGLE = Angle.fromDegrees(30);
 

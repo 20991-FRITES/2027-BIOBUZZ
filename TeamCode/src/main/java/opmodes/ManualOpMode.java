@@ -111,7 +111,7 @@ public class ManualOpMode extends OpModeBase {
         if (isChildMode) {
             Angle threshold = Angle.fromDegrees(15);
             Angle angle =
-                robotPosition.getPose().getPosition().angleTo(PlayingField.frontGoalPos(team));
+                robotPosition.getPose().getPosition().angleTo(shotCalculator.targetGoalPos());
             Angle angleDiff = angle.subtract(robotPosition.getHeading());
             if (!angleDiff.abs().leq(threshold)) // TODO: broken logic
                 allowedToShoot = false;

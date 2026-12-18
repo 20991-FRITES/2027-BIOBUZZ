@@ -2,6 +2,7 @@ package logic;
 
 import config.FieldConfig;
 import config.ShooterConfig;
+import logic.field.Goal;
 import logic.field.PlayingField;
 import logic.position.RobotPosition;
 import utils.TelemetryHandler;
@@ -81,7 +82,7 @@ public class ShotCalculator {
         Distance goalHeight = FieldConfig.GOAL_ENTRY_HEIGHT;
         // TODO: this depends on turret angle, is it negligible?
         Position2D shooterPos = shooterPos().rotateAroundOrigin(correctionAngle);
-        Position2D goalPos = goalPos().rotateAroundOrigin(correctionAngle);
+        Position2D goalPos = targetGoalPos().rotateAroundOrigin(correctionAngle);
 
         Angle phi = shooterPos.angleTo(goalPos);
         Vector2D dHorizontal = shooterPos.subtract(goalPos);
@@ -108,7 +109,7 @@ public class ShotCalculator {
 
     private void computeStationaryShotVector() {
         TelemetryHandler.addLine("Using stationary shot calculation");
-        computedShotVector = goalPos().subtract(shooterPos());
+        computedShotVector = targetGoalPos().subtract(shooterPos());
         computedHoodAngle = ShooterConfig.HOOD_DEFAULT_ANGLE;
     }
 
@@ -121,5 +122,12 @@ public class ShotCalculator {
         return robotPosition.getPointVelocity(ShooterConfig.SHOOTER_RELATIVE_POSITION);
     }
 
-    private Position2D goalPos() { return PlayingField.frontGoalPos(team); }
+    public Position2D targetGoalPos() {
+        // Target goal depends on the side of the field the robot is in
+        Goal.AbsolutePlace targetSide = shooterPos().getY().leq(FieldConfig.FIELD_SIZE.halve())
+            ? Goal.AbsolutePlace.AUDIENCE
+            : Goal.AbsolutePlace.OPPOSITE;
+        Goal targetGoal = new Goal(team, targetSide);
+        return PlayingField.goalPose(targetGoal).getPosition();
+    }
 }

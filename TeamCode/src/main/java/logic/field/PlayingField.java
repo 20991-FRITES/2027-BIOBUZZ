@@ -17,14 +17,22 @@ public class PlayingField {
         new Position2D(), FieldConfig.FIELD_SIZE, FieldConfig.FIELD_SIZE, new Distance()
     );
 
-    /// Switches the color of a Pose2D by mirroring it across the center of the field.
-    private static Pose2D switchColor(Pose2D pose) {
+    private static Pose2D mirrorAcrossX(Pose2D pose) {
         return new Pose2D(
-            FieldConfig.FIELD_SIZE.subtract(pose.getX()),
-            FieldConfig.FIELD_SIZE.subtract(pose.getY()),
-            pose.getHeading().negate()
+            pose.getX(), FieldConfig.FIELD_SIZE.subtract(pose.getY()), pose.getHeading().negate()
         );
     }
+
+    private static Pose2D mirrorAcrossY(Pose2D pose) {
+        return new Pose2D(
+            FieldConfig.FIELD_SIZE.subtract(pose.getX()),
+            pose.getY(),
+            Angle.fromDegrees(180).subtract(pose.getHeading())
+        );
+    }
+
+    /// Switches the color of a Pose2D by mirroring it across the center of the field.
+    private static Pose2D switchColor(Pose2D pose) { return mirrorAcrossX(mirrorAcrossY(pose)); }
 
     /// Computes the pose of a point based on the team color. If the team is red,
     /// it returns the original pose; if the team is blue, it returns the mirrored
@@ -53,8 +61,11 @@ public class PlayingField {
         return switchColor(FieldConfig.RED_FAR_START_POSE, color);
     }
 
-    public static Position2D frontGoalPos(Team color) {
-        return switchColor(FieldConfig.RED_FRONT_GOAL_ENTRY_POS, color);
+    public static Pose2D goalPose(Goal goal) {
+        if (goal.place.isFront())
+            return switchColor(FieldConfig.RED_FRONT_GOAL_ENTRY_POSE, goal.color);
+        else
+            return switchColor(mirrorAcrossX(FieldConfig.RED_FRONT_GOAL_ENTRY_POSE), goal.color);
     }
 
     public static Pose2D autoModeLeavePose(Team color) {
@@ -71,16 +82,6 @@ public class PlayingField {
 
     public static Pose2D parkingPose(Team color) {
         return switchColor(FieldConfig.RED_PARK_POSE, color);
-    }
-
-    /// Calculates the distance from the robot's current position to the targeting
-    /// point of the specified goal.
-    /// @param robotPos The current position of the robot.
-    /// @param color The color of the goal to target.
-    /// @return The distance to the targeting point of the specified goal.
-    public static Distance distanceToGoal(Position2D robotPos, Team color) {
-        Position2D goalPos = frontGoalPos(color);
-        return robotPos.distanceTo(goalPos);
     }
 
     /// Checks if a given position is within the boundaries of the playing field.

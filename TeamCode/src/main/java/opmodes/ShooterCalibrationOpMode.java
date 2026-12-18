@@ -1,16 +1,13 @@
 package opmodes;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
 import config.HardwareConfig;
 import config.ManualOpModeMappings;
 import logic.Team;
-import logic.field.PlayingField;
 import modules.actuator.ShooterCalibrator;
 import modules.sensor.GamepadController;
 import utils.TelemetryHandler;
 import utils.geometry.Distance;
-import utils.servo.GBStandardServo;
 
 public class ShooterCalibrationOpMode extends OpModeBase {
     public ShooterCalibrationOpMode(Team team) { super(team, false, true); }
@@ -44,7 +41,9 @@ public class ShooterCalibrationOpMode extends OpModeBase {
         super.initialize();
         shooter = new ShooterCalibrator(
             hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID),
-            hardwareMap.get(HardwareConfig.SHOOTER_HOOD_SERVO_TYPE, HardwareConfig.SHOOTER_HOOD_SERVO_ID)
+            hardwareMap.get(
+                HardwareConfig.SHOOTER_HOOD_SERVO_TYPE, HardwareConfig.SHOOTER_HOOD_SERVO_ID
+            )
         );
     }
 
@@ -64,7 +63,7 @@ public class ShooterCalibrationOpMode extends OpModeBase {
             move.lockedJoystickMove(
                 gamepad1,
                 isPressActive(ManualOpModeMappings.SLOW_MOVE),
-                PlayingField.frontGoalPos(team)
+                shotCalculator.targetGoalPos()
             );
         } else {
             move.joystickTranslate(gamepad1, isPressActive(ManualOpModeMappings.SLOW_MOVE));
@@ -98,7 +97,7 @@ public class ShooterCalibrationOpMode extends OpModeBase {
 
         if (gamepadController.isPressed(GamepadController.Button.B)) {
             Distance targetDistance =
-                PlayingField.distanceToGoal(robotPosition.getPosition(), team);
+                robotPosition.getPosition().distanceTo(shotCalculator.targetGoalPos());
             shooter().saveCurrentCalibrationData(targetDistance);
         }
         if (gamepadController.isLongPressed(GamepadController.Button.B)) {
