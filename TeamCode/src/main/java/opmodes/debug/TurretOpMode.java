@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import config.HardwareConfig;
 import modules.actuator.Turret;
@@ -49,8 +50,8 @@ public class TurretOpMode extends LinearOpMode {
         runtime = new ElapsedTime();
         gamepadController = new GamepadController(runtime, gamepad1);
 
-        Servo turret1 = hardwareMap.get(Servo.class, HardwareConfig.TURRET_SERVO_1_ID);
-        Servo turret2 = hardwareMap.get(Servo.class, HardwareConfig.TURRET_SERVO_2_ID);
+        ServoImplEx turret1 = hardwareMap.get(ServoImplEx.class, HardwareConfig.TURRET_SERVO_1_ID);
+        ServoImplEx turret2 = hardwareMap.get(ServoImplEx.class, HardwareConfig.TURRET_SERVO_2_ID);
         AnalogInput turretEncoder1 =
             hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
         AnalogInput turretEncoder2 =

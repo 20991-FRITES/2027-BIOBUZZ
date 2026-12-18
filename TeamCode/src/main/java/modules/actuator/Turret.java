@@ -1,22 +1,25 @@
 package modules.actuator;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
+
 import config.TurretConfig;
 import java.util.HashMap;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
 
 public class Turret implements RobotActuatorModule {
-    private final Servo servo1;
+    private final ServoImplEx servo1;
     private final AnalogInput servo1Encoder;
-    private final Servo servo2;
+    private final ServoImplEx servo2;
     private final AnalogInput servo2Encoder;
 
     private Angle targetAngle = Angle.fromDegrees(0);
 
     public Turret(
-        Servo servo1, Servo servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
+            ServoImplEx servo1, ServoImplEx servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
     ) {
         this.servo1 = servo1;
         this.servo2 = servo2;
@@ -49,7 +52,7 @@ public class Turret implements RobotActuatorModule {
         targetAngle = target.normalize(amplitude().negate(), amplitude());
     }
 
-    private Angle getTurretCurrentAngle() {
+    public Angle getTurretCurrentAngle() {
         Angle servo1Angle = getServoAngle(servo1Encoder);
         Angle servo2Angle = getServoAngle(servo2Encoder);
         /*if (servo2Angle.subtract(servo1Angle).abs().toUnnormalizedDegrees() > 5.0)
@@ -67,6 +70,16 @@ public class Turret implements RobotActuatorModule {
         return Angle.fromDegrees(360)
             .multiply(pos - TurretConfig.DEFAULT_SERVO_POS)
             .multiply(TurretConfig.SERVO_TO_TURRET_RATIO);
+    }
+
+    public void powerOffServos() {
+        servo1.setPwmDisable();
+        servo2.setPwmDisable();
+    }
+
+    public void powerOnServos() {
+        servo1.setPwmEnable();
+        servo2.setPwmEnable();
     }
 
     @Override
