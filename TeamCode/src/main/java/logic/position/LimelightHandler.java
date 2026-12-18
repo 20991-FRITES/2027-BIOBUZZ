@@ -1,11 +1,13 @@
 package logic.position;
 
+import static config.LimelightConfig.ANGLE_STABILITY_THRESHOLD;
+import static config.LimelightConfig.DISTANCE_STABILITY_THRESHOLD;
 import static config.LimelightConfig.FRAMES_IN_A_ROW_THRESHOLD;
-import static config.LimelightConfig.STABILITY_THRESHOLD_METERS;
 
+import androidx.annotation.Nullable;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import config.HardwareConfig;
@@ -14,23 +16,22 @@ import java.util.stream.Collectors;
 import logic.field.PlayingField;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import utils.TelemetryHandler;
+import utils.geometry.Angle;
 import utils.geometry.Pose2D;
 import utils.geometry.Position2D;
+import utils.geometry.Vector2D;
 
 public class LimelightHandler {
     private final FtcDashboard dashboard = FtcDashboard.getInstance();
 
     private final Limelight3A limelight;
-    private int validFramesInRow = 0;
-    private LLResult lastResult = null;
+    private int stableFramesCount = 0;
+
+    private Pose2D lastRawPose = null;
+    private double lastTimestamp = 0;
 
     private Pose2D lastKnownPose = null;
-
-    private List<LLResultTypes.FiducialResult> lastDetectedTags = null;
-
-    public List<LLResultTypes.FiducialResult> getLastDetectedTags() { return lastDetectedTags; }
 
     public LimelightHandler(HardwareMap hardwareMap) {
         this.limelight = hardwareMap.get(Limelight3A.class, HardwareConfig.LIMELIGHT_CAMERA_ID);
@@ -52,91 +53,94 @@ public class LimelightHandler {
     /// Retrieves the latest camera data and updates internal state.
     /// @return true if a new stable pose has been set, false otherwise.
     public boolean update() {
-        LLResult result = limelight.getLatestResult();
+        @Nullable LLResult result = limelight.getLatestResult();
 
         if (result == null || !result.isValid()) {
-            handleNoDetection();
+            invalidFrame();
             return false;
         }
 
-        if (!isNewResult(result))
+        if (result.getTimestamp() == lastTimestamp)
             return false;
+        lastTimestamp = result.getTimestamp();
 
-        List<LLResultTypes.FiducialResult> tags = result.getFiducialResults();
-        lastDetectedTags = tags;
+        List<FiducialResult> tags = result.getFiducialResults();
 
-        printDetectionInfo(result);
+        Pose2D computedRawPose = computePose(tags);
+        printDetectionInfo(computedRawPose, tags);
 
-        // Filter to only the positioning tags
-        if (tags.stream().noneMatch(
-                tag -> tag.getFiducialId() == 20 || tag.getFiducialId() == 24
-            )) {
-            handleNoDetection();
+        if (computedRawPose == null || !PlayingField.isInField(computedRawPose.getPosition())) {
+            invalidFrame();
             return false;
         }
 
-        if (lastResult == null || isStableResult(result)) {
-            validFramesInRow++;
-        } else {
-            validFramesInRow = 0;
-        }
-        lastResult = result;
+        if (lastRawPose == null || isStableResult(computedRawPose))
+            stableFramesCount++;
+        else
+            stableFramesCount = 1;
+        lastRawPose = computedRawPose;
 
-        if (validFramesInRow < FRAMES_IN_A_ROW_THRESHOLD) {
-            // Result is unstable
-            return false;
-        }
+        if (stableFramesCount < FRAMES_IN_A_ROW_THRESHOLD)
+            return false; // Result is unstable
 
-        // Stable result
-        Pose3D pose = lastResult.getBotpose();
-        Position pos = pose.getPosition();
-        double heading = pose.getOrientation().getYaw(AngleUnit.RADIANS);
-        lastKnownPose = new Pose2D(pos.unit, pos.x, pos.y, AngleUnit.RADIANS, heading);
+        lastKnownPose = computedRawPose;
         return true;
     }
 
-    private void printDetectionInfo(LLResult result) {
-        Pose3D pose = result.getBotpose();
-        Position pos = pose.getPosition();
+    @Nullable
+    private Pose2D computePose(List<FiducialResult> tags) {
+        Vector2D computedPos = new Vector2D();
+        double sumSin = 0;
+        double sumCos = 0;
 
-        TelemetryHandler.addLine("--- Detected Tags ---");
-        TelemetryHandler.addData("Number of tags", lastDetectedTags.size());
-        TelemetryHandler.addData(
-            "Tag IDs",
-            lastDetectedTags.stream()
-                .map(LLResultTypes.FiducialResult::getFiducialId)
-                .collect(Collectors.toList())
+        int tagCount = 0;
+        for (FiducialResult tag : tags) {
+            Pose3D rawPose = tag.getRobotPoseFieldSpace();
+
+            if (Math.abs(rawPose.getOrientation().getPitch(AngleUnit.DEGREES)) > 5) {
+                continue;
+            }
+
+            Pose2D pose = Pose2D.fromNavigationPose3D(rawPose);
+            computedPos = computedPos.add(pose.getPosition().subtract(new Position2D()));
+            double headingRad = pose.getHeading(AngleUnit.RADIANS);
+            sumSin += Math.sin(headingRad);
+            sumCos += Math.cos(headingRad);
+            tagCount++;
+        }
+
+        if (tagCount == 0)
+            return null;
+
+        double avgHeadingRadians = Math.atan2(sumSin, sumCos);
+        return new Pose2D(
+            new Position2D().add(computedPos.scale(1.0 / tagCount)),
+            Angle.fromRadians(avgHeadingRadians)
         );
-
-        TelemetryHandler.addLine("--- Camera Localization ---");
-        TelemetryHandler.addData("Unit", pos.unit);
-        TelemetryHandler.addData("Robot X", pos.x);
-        TelemetryHandler.addData("Robot Y", pos.y);
-        TelemetryHandler.addData("Heading (deg)", pose.getOrientation().getYaw(AngleUnit.DEGREES));
     }
 
-    private void handleNoDetection() {
-        lastResult = null;
-        validFramesInRow = 0;
+    private void printDetectionInfo(Pose2D pose, List<FiducialResult> tags) {
+        TelemetryHandler.addData(
+            "Detected Tag IDs",
+            tags.stream().map(FiducialResult::getFiducialId).collect(Collectors.toList())
+        );
+        TelemetryHandler.addLine("Raw Limelight Pose: " + pose);
+    }
 
+    private void invalidFrame() {
+        lastRawPose = null;
+        stableFramesCount = 0;
         TelemetryHandler.addLine("Nothing detected");
     }
 
-    private double distance(Position p1, Position p2) {
-        double dx = p1.x - p2.x;
-        double dy = p1.y - p2.y;
-        double dz = p1.z - p2.z;
-        return Math.sqrt(dx * dx + dy * dy + dz * dz);
-    }
-
-    private boolean isNewResult(LLResult newResult) {
-        return lastResult == null || lastResult.getTimestamp() != newResult.getTimestamp();
-    }
-
-    private boolean isStableResult(LLResult newResult) {
-        Position newPos = newResult.getBotpose().getPosition();
-        Position prevPos = lastResult.getBotpose().getPosition();
-        return distance(newPos, prevPos) < STABILITY_THRESHOLD_METERS
-            && PlayingField.isInField(Position2D.fromPosition(newPos));
+    private boolean isStableResult(Pose2D newPose) {
+        return newPose.getPosition()
+                   .distanceTo(lastRawPose.getPosition())
+                   .leq(DISTANCE_STABILITY_THRESHOLD)
+            && newPose.getHeading()
+                   .subtract(lastRawPose.getHeading())
+                   .normalize()
+                   .abs()
+                   .leq(ANGLE_STABILITY_THRESHOLD);
     }
 }

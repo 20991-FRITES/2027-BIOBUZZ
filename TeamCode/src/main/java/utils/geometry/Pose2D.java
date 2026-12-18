@@ -6,6 +6,7 @@ import config.FieldConfig;
 import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 public class Pose2D {
     private final Position2D position;
@@ -103,6 +104,20 @@ public class Pose2D {
         double newHeading = navPose.getHeading(AngleUnit.RADIANS) - Math.PI / 2;
 
         return new Pose2D(DistanceUnit.INCH, newX, newY, AngleUnit.RADIANS, newHeading);
+    }
+
+    /// Converts an FTC navigation Pose3D object to a Pose2D object, changing the coordinate system
+    /// accordingly
+    public static Pose2D fromNavigationPose3D(
+        org.firstinspires.ftc.robotcore.external.navigation.Pose3D navPose
+    ) {
+        Position pos = navPose.getPosition();
+        double angle = navPose.getOrientation().getYaw(AngleUnit.DEGREES);
+        org.firstinspires.ftc.robotcore.external.navigation.Pose2D navPose2 =
+            new org.firstinspires.ftc.robotcore.external.navigation.Pose2D(
+                pos.unit, pos.x, pos.y, AngleUnit.DEGREES, angle
+            );
+        return fromNavigationPose2D(navPose2);
     }
 
     /// Converts this Pose2D to an FTC navigation Pose2D object, changing the coordinate system

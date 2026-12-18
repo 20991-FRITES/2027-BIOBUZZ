@@ -3,7 +3,6 @@ package utils.geometry;
 import androidx.annotation.NonNull;
 import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 public class Position2D {
     private final double x;
@@ -27,10 +26,6 @@ public class Position2D {
     }
 
     public Position2D() { this(DistanceUnit.MM, 0, 0); }
-
-    public static Position2D fromPosition(Position position) {
-        return new Position2D(position.unit, position.x, position.y);
-    }
 
     /// The x component converted to the desired distance unit
     public double getX(DistanceUnit unit) { return unit.fromUnit(this.unit, x); }
