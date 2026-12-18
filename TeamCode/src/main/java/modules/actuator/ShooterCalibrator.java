@@ -3,7 +3,6 @@ package modules.actuator;
 import static config.ShooterConfig.CALIBRATION_SPEED_CHANGE_OFFSET;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
 import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +16,9 @@ public class ShooterCalibrator extends Shooter {
         new HashMap<>();
     private Distance lastCalibratedDistance = null;
 
-    public ShooterCalibrator(DcMotorEx motor, GBStandardServo hoodServo) { super(motor, hoodServo); }
+    public ShooterCalibrator(DcMotorEx motor, GBStandardServo hoodServo) {
+        super(motor, hoodServo);
+    }
 
     @Override
     public void update(Distance horizontalShootingDistance, Angle hoodTargetAngle) {

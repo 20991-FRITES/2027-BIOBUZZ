@@ -4,8 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import config.HardwareConfig;
 import modules.actuator.Turret;
@@ -51,8 +49,10 @@ public class TurretOpMode extends LinearOpMode {
         runtime = new ElapsedTime();
         gamepadController = new GamepadController(runtime, gamepad1);
 
-        AxonMini turret1 = hardwareMap.get(HardwareConfig.TURRET_SERVO_1_TYPE, HardwareConfig.TURRET_SERVO_1_ID);
-        AxonMini turret2 = hardwareMap.get(HardwareConfig.TURRET_SERVO_2_TYPE, HardwareConfig.TURRET_SERVO_2_ID);
+        AxonMini turret1 =
+            hardwareMap.get(HardwareConfig.TURRET_SERVO_1_TYPE, HardwareConfig.TURRET_SERVO_1_ID);
+        AxonMini turret2 =
+            hardwareMap.get(HardwareConfig.TURRET_SERVO_2_TYPE, HardwareConfig.TURRET_SERVO_2_ID);
         AnalogInput turretEncoder1 =
             hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
         AnalogInput turretEncoder2 =

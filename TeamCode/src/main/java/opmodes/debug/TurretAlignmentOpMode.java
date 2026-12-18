@@ -4,8 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import config.HardwareConfig;
 import modules.actuator.Turret;
@@ -17,8 +15,8 @@ import utils.geometry.Angle;
 import utils.servo.AxonMini;
 
 @TeleOp(
-        name = GroupConstants.CALIBRATION_MODES_GROUP + ": Turret Alignment OpMode",
-        group = GroupConstants.CALIBRATION_MODES_GROUP
+    name = GroupConstants.CALIBRATION_MODES_GROUP + ": Turret Alignment OpMode",
+    group = GroupConstants.CALIBRATION_MODES_GROUP
 )
 @Config
 public class TurretAlignmentOpMode extends LinearOpMode {
@@ -54,12 +52,14 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         runtime = new ElapsedTime();
         gamepadController = new GamepadController(runtime, gamepad1);
 
-        AxonMini turret1 = hardwareMap.get(HardwareConfig.TURRET_SERVO_1_TYPE, HardwareConfig.TURRET_SERVO_1_ID);
-        AxonMini turret2 = hardwareMap.get(HardwareConfig.TURRET_SERVO_2_TYPE, HardwareConfig.TURRET_SERVO_2_ID);
+        AxonMini turret1 =
+            hardwareMap.get(HardwareConfig.TURRET_SERVO_1_TYPE, HardwareConfig.TURRET_SERVO_1_ID);
+        AxonMini turret2 =
+            hardwareMap.get(HardwareConfig.TURRET_SERVO_2_TYPE, HardwareConfig.TURRET_SERVO_2_ID);
         AnalogInput turretEncoder1 =
-                hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
+            hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
         AnalogInput turretEncoder2 =
-                hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_2_ENCODER_ID);
+            hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_2_ENCODER_ID);
 
         turret = new Turret(turret1, turret2, turretEncoder1, turretEncoder2);
     }
@@ -102,12 +102,10 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         telemetry.addLine("====================");
 
         if (!alignmentConfirmed) {
-            turretOffset = turret.getTurretCurrentAngle()
-                    .subtract(startEncoderAngle);
+            turretOffset = turret.getTurretCurrentAngle().subtract(startEncoderAngle);
 
             if (gamepadController.isPressed(GamepadController.Button.X)) {
-                turretOffset = getPreciseTurretPosition(25)
-                        .subtract(startEncoderAngle);
+                turretOffset = getPreciseTurretPosition(25).subtract(startEncoderAngle);
 
                 alignmentConfirmed = true;
             }

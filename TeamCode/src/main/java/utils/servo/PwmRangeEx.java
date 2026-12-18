@@ -7,6 +7,7 @@ public class PwmRangeEx extends PwmControl.PwmRange {
         super(usPulseLower, usPulseUpper);
     }
 
-    public final static PwmControl.PwmRange defaultRange = new PwmControl.PwmRange(usPulseLowerDefault, usPulseUpperDefault);
+    public final static PwmControl.PwmRange defaultRange =
+        new PwmControl.PwmRange(usPulseLowerDefault, usPulseUpperDefault);
     public final static PwmControl.PwmRange fullRange = new PwmControl.PwmRange(500, 2500);
 }

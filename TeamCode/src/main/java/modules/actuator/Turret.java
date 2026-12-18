@@ -1,10 +1,7 @@
 package modules.actuator;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
-
 import config.TurretConfig;
 import java.util.HashMap;
 import utils.TelemetryHandler;
@@ -20,7 +17,7 @@ public class Turret implements RobotActuatorModule {
     private Angle targetAngle = Angle.fromDegrees(0);
 
     public Turret(
-            AxonMini servo1, AxonMini servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
+        AxonMini servo1, AxonMini servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
     ) {
         this.servo1 = servo1;
         this.servo2 = servo2;

@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import config.ManualOpModeMappings;
 import logic.Movement.Macro;
 import logic.Team;
-import logic.field.PlayingField;
 import modules.sensor.GamepadController;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
