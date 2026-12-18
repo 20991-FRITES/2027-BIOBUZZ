@@ -79,8 +79,6 @@ in [build.dependencies.gradle](../../build.dependencies.gradle). The most import
   as camera feed, robot position, graphs, etc) without using the Driver Station.
   Furthermore, http://192.168.43.1:8080/ allows configuring the Control Hub without using the Driver
   Station.
-- `Panels` (`bylazar:fullpanels`). An alternate, more extensive dashboard. Accessed
-  through http://192.168.43.1:8001/.
 - `PedroPathing`. A navigation / pathing library that helps build complex trajectories for auto. A
   more modern and powerful alternative to RoadRunner. Tune trajectories
   with https://visualizer.pedropathing.com/.

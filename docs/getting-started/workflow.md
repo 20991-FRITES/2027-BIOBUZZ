@@ -33,7 +33,7 @@ adb devices
 ## Running Code
 
 Once the code has been pushed, open the `FTC Driver Station` app on the Driver Station (or use a
-dashboard, see [libraries](codebase.md#external-libraries)). Make sure the Driver Station is
+[dashboard](#dashboards)). Make sure the Driver Station is
 connected to the Control Hub's Wi-Fi.
 
 Click one of the dropdown menus around the center of the screen: to the left, you will be given a
@@ -47,3 +47,11 @@ robot.
 To change the hardware recognized by the code, click Menu > Configure Robot. Select a
 configuration (or create one). You can then associate names to Control Hub ports which makes them
 accessible through the code. NOTE: make sure to select the correct hardware type.
+
+## Dashboards
+
+- Robot Controller: http://192.168.43.1:8080
+- FTCDashboard: http://192.168.43.1:8080/dash
+- Limelight dashboard **via Control Hub**: http://limelight.local:5801/
+  (if it fails, try http://192.168.43.1:5801/)
+- Limelight dashboard **via USB**: http://172.29.0.1:5801/
