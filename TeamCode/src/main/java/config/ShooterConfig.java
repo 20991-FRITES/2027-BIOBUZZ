@@ -14,11 +14,12 @@ public class ShooterConfig {
     public static double FLYWHEEL_MAX_VELOCITY = 2450.0;
 
     public static double SERVO_TO_HOOD_RATIO = 21.0 / 140.0;
-    public static Angle HOOD_SERVO_RANGE = Angle.fromDegrees(300);
+    public static Angle HOOD_SERVO_RANGE =
+        Angle.fromDegrees(270); // TODO: change to 300° when full range servo
 
-    public static double HOOD_RESET_POSITION = 0.0;
+    public static double HOOD_RESET_POSITION = 1.0;
     public static Angle HOOD_RESET_ANGLE = Angle.fromDegrees(80.67);
-    public static Angle HOOD_MAX_ANGLE = Angle.fromDegrees(56.99);
+    public static Angle HOOD_MIN_ANGLE = Angle.fromDegrees(56.99);
     public static Angle HOOD_DEFAULT_ANGLE = Angle.fromDegrees(70);
     public static double HOOD_ERROR_MARGIN = 0.01;
 
@@ -27,5 +28,4 @@ public class ShooterConfig {
         new Vector2D(Distance.fromCentimeters(0.0), Distance.fromCentimeters(2.3));
 
     public static double CALIBRATION_SPEED_CHANGE_OFFSET = 25.0;
-    public static double CALIBRATION_HOOD_CHANGE_OFFSET = 0.025;
 }

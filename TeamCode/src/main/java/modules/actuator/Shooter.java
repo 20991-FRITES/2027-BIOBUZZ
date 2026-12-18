@@ -5,7 +5,7 @@ import static config.ShooterConfig.FLYWHEEL_MAX_VELOCITY;
 import static config.ShooterConfig.FLYWHEEL_PID;
 import static config.ShooterConfig.FLYWHEEL_STABLE_THRESHOLD;
 import static config.ShooterConfig.HOOD_ERROR_MARGIN;
-import static config.ShooterConfig.HOOD_MAX_ANGLE;
+import static config.ShooterConfig.HOOD_MIN_ANGLE;
 import static config.ShooterConfig.HOOD_RESET_ANGLE;
 import static config.ShooterConfig.HOOD_RESET_POSITION;
 import static config.ShooterConfig.HOOD_SERVO_RANGE;
@@ -77,13 +77,16 @@ public class Shooter implements RobotActuatorModule {
 
     /** Sets the target position for the hood servo based on the desired exit angle. */
     protected void setHoodTargetExitAngle(Angle exitAngle) {
-        if (exitAngle.toDegrees() < HOOD_RESET_ANGLE.toDegrees()
-            || exitAngle.toDegrees() > HOOD_MAX_ANGLE.toDegrees())
-            throw new IllegalArgumentException("Illegal hood angle: " + exitAngle);
+        if (exitAngle.toDegrees() > HOOD_RESET_ANGLE.toDegrees())
+            exitAngle = HOOD_RESET_ANGLE;
+        if (exitAngle.toDegrees() < HOOD_MIN_ANGLE.toDegrees())
+            exitAngle = HOOD_MIN_ANGLE;
 
-        Angle delta = exitAngle.subtract(HOOD_RESET_ANGLE);
+        TelemetryHandler.addData("Target hood angle", exitAngle);
+
+        Angle delta = HOOD_RESET_ANGLE.subtract(exitAngle);
         Angle range = HOOD_SERVO_RANGE.multiply(SERVO_TO_HOOD_RATIO);
-        double target = HOOD_RESET_POSITION + delta.ratio(range);
+        double target = HOOD_RESET_POSITION - delta.ratio(range);
         if (target < 0 || target > 1)
             throw new IllegalArgumentException(
                 "Illegal hood position: " + target + " for exit angle: " + exitAngle
@@ -125,6 +128,8 @@ public class Shooter implements RobotActuatorModule {
         //                + 181.54309;
 
         return -8.3333 * d * d + 237.5 * d + 833.333;
+
+        // 1.179 m=0.7166650811379262=1100.0
     }
 
     @Override
