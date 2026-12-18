@@ -21,10 +21,11 @@ import utils.TelemetryHandler;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.pidfl.PIDFLControllerMotor;
+import utils.servo.GBStandardServo;
 
 public class Shooter implements RobotActuatorModule {
     private final DcMotorEx motor;
-    private final Servo hoodServo;
+    private final GBStandardServo hoodServo;
 
     private final PIDFLControllerMotor motorPIDController;
 
@@ -33,7 +34,7 @@ public class Shooter implements RobotActuatorModule {
 
     private boolean isRunning = false;
 
-    public Shooter(DcMotorEx motor, Servo hoodServo) {
+    public Shooter(DcMotorEx motor, GBStandardServo hoodServo) {
         this.motor = motor;
         this.hoodServo = hoodServo;
 

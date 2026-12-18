@@ -9,17 +9,18 @@ import config.TurretConfig;
 import java.util.HashMap;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
+import utils.servo.AxonMini;
 
 public class Turret implements RobotActuatorModule {
-    private final ServoImplEx servo1;
+    private final AxonMini servo1;
     private final AnalogInput servo1Encoder;
-    private final ServoImplEx servo2;
+    private final AxonMini servo2;
     private final AnalogInput servo2Encoder;
 
     private Angle targetAngle = Angle.fromDegrees(0);
 
     public Turret(
-            ServoImplEx servo1, ServoImplEx servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
+            AxonMini servo1, AxonMini servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
     ) {
         this.servo1 = servo1;
         this.servo2 = servo2;

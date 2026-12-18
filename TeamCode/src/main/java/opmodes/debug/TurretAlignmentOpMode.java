@@ -14,6 +14,7 @@ import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 import utils.TimeHelpers;
 import utils.geometry.Angle;
+import utils.servo.AxonMini;
 
 @TeleOp(
         name = GroupConstants.CALIBRATION_MODES_GROUP + ": Turret Alignment OpMode",
@@ -53,8 +54,8 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         runtime = new ElapsedTime();
         gamepadController = new GamepadController(runtime, gamepad1);
 
-        ServoImplEx turret1 = hardwareMap.get(ServoImplEx.class, HardwareConfig.TURRET_SERVO_1_ID);
-        ServoImplEx turret2 = hardwareMap.get(ServoImplEx.class, HardwareConfig.TURRET_SERVO_2_ID);
+        AxonMini turret1 = hardwareMap.get(HardwareConfig.TURRET_SERVO_1_TYPE, HardwareConfig.TURRET_SERVO_1_ID);
+        AxonMini turret2 = hardwareMap.get(HardwareConfig.TURRET_SERVO_2_TYPE, HardwareConfig.TURRET_SERVO_2_ID);
         AnalogInput turretEncoder1 =
                 hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
         AnalogInput turretEncoder2 =
@@ -84,6 +85,7 @@ public class TurretAlignmentOpMode extends LinearOpMode {
 
     private void firstStep() {
         turret.setTargetDir(homeAngle);
+        turret.apply();
 
         sleep(3000); // Wait for the turret to home
 

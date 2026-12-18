@@ -13,6 +13,7 @@ import utils.TelemetryHandler;
 import utils.TimeHelpers;
 import utils.pidfl.PIDFLCoefficients;
 import utils.pidfl.PIDFLControllerMotor;
+import utils.servo.GBStandardServo;
 
 @TeleOp(
     name = GroupConstants.TEST_MODES_GROUP + ": Shooter OpMode",
@@ -23,7 +24,7 @@ public class ShooterOpMode extends LinearOpMode {
     private GamepadController gamepad;
 
     private DcMotorEx flywheelMotor;
-    private Servo hoodServo;
+    private GBStandardServo hoodServo;
 
     private PIDFLControllerMotor flywheelPID;
     public static PIDFLCoefficients flywheelCoeffs = new PIDFLCoefficients(0.015, 0, 0, 0.55, 0);
@@ -61,8 +62,8 @@ public class ShooterOpMode extends LinearOpMode {
             DcMotor.RunMode.RUN_WITHOUT_ENCODER
         ); // Important to avoid an extra PID layer
 
-        hoodServo = hardwareMap.get(Servo.class, "hood");
-        hoodServo.setDirection(Servo.Direction.REVERSE);
+        hoodServo = hardwareMap.get(GBStandardServo.class, "hood");
+        hoodServo.setDirection(GBStandardServo.Direction.REVERSE);
 
         flywheelPID = new PIDFLControllerMotor(flywheelMotor, 2450);
 

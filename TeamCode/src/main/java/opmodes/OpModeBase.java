@@ -20,6 +20,7 @@ import modules.sensor.BatteryMonitor;
 import modules.sensor.GamepadController;
 import pedropathing.Constants;
 import utils.TelemetryHandler;
+import utils.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;
@@ -97,7 +98,7 @@ public abstract class OpModeBase extends LinearOpMode {
         this.shotHandler = new ShotHandler(transfer);
 
         DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID);
-        Servo hoodServo = hardwareMap.get(Servo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID);
+        GBStandardServo hoodServo = hardwareMap.get(HardwareConfig.SHOOTER_HOOD_SERVO_TYPE, HardwareConfig.SHOOTER_HOOD_SERVO_ID);
         shooter = new Shooter(shooterMotor, hoodServo);
     }
 

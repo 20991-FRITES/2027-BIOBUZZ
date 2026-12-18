@@ -10,13 +10,14 @@ import java.util.Map;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
+import utils.servo.GBStandardServo;
 
 public class ShooterCalibrator extends Shooter {
     private final Map<Distance, AbstractMap.SimpleEntry<Double, Double>> savedCalibrationData =
         new HashMap<>();
     private Distance lastCalibratedDistance = null;
 
-    public ShooterCalibrator(DcMotorEx motor, Servo hoodServo) { super(motor, hoodServo); }
+    public ShooterCalibrator(DcMotorEx motor, GBStandardServo hoodServo) { super(motor, hoodServo); }
 
     @Override
     public void update(Distance horizontalShootingDistance, Angle hoodTargetAngle) {

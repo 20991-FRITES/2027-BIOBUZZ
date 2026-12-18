@@ -3,6 +3,8 @@ package config;
 import com.acmerobotics.dashboard.config.Config;
 import utils.geometry.Distance;
 import utils.geometry.Vector2D;
+import utils.servo.AxonMini;
+import utils.servo.GBStandardServo;
 
 @Config
 public class HardwareConfig {
@@ -16,6 +18,7 @@ public class HardwareConfig {
 
     public static String SHOOTER_MOTOR_ID = "shooter";
     public static String SHOOTER_HOOD_SERVO_ID = "hood";
+    public static Class<GBStandardServo> SHOOTER_HOOD_SERVO_TYPE = GBStandardServo.class;
 
     public static String TRANSFER_MOTOR_ID = "transfer";
 
@@ -23,7 +26,10 @@ public class HardwareConfig {
     public static String INTAKE_MOTOR_2_ID = "intake2";
 
     public static String TURRET_SERVO_1_ID = "turret1";
+    public static Class<AxonMini> TURRET_SERVO_1_TYPE = AxonMini.class;
     public static String TURRET_SERVO_2_ID = "turret2";
+    public static Class<AxonMini> TURRET_SERVO_2_TYPE = AxonMini.class;
+
     public static String TURRET_SERVO_1_ENCODER_ID = "turret1_encoder";
     public static String TURRET_SERVO_2_ENCODER_ID = "turret2_encoder";
 

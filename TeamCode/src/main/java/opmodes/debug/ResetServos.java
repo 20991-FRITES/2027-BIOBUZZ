@@ -33,15 +33,15 @@ public class ResetServos extends OpMode {
 
     @Override
     public void start() {
-        resetServo(HardwareConfig.SHOOTER_HOOD_SERVO_ID, ShooterConfig.HOOD_RESET_POSITION);
+        resetServo(HardwareConfig.SHOOTER_HOOD_SERVO_ID, HardwareConfig.SHOOTER_HOOD_SERVO_TYPE, ShooterConfig.HOOD_RESET_POSITION);
 
-        resetServo(HardwareConfig.TURRET_SERVO_1_ID, TurretConfig.DEFAULT_SERVO_POS);
-        resetServo(HardwareConfig.TURRET_SERVO_2_ID, TurretConfig.DEFAULT_SERVO_POS);
+        resetServo(HardwareConfig.TURRET_SERVO_1_ID, HardwareConfig.TURRET_SERVO_1_TYPE, TurretConfig.DEFAULT_SERVO_POS);
+        resetServo(HardwareConfig.TURRET_SERVO_2_ID, HardwareConfig.TURRET_SERVO_2_TYPE, TurretConfig.DEFAULT_SERVO_POS);
     }
 
-    private void resetServo(String id, double position) {
+    private void resetServo(String id, Class<? extends Servo> type, double position) {
         try {
-            hardwareMap.get(Servo.class, id).setPosition(position);
+            hardwareMap.get(type, id).setPosition(position);
         } catch (IllegalArgumentException e) {
             TelemetryHandler.addLine("Servo `" + id + "` was not found and could not be reset");
         }
