@@ -21,12 +21,9 @@ public class ServoImplExEx extends ServoImplEx {
     }
 
     /// Goto angle (wraps around)
-    public void setPosition(Angle a) {
-        double angle = a.toRadians();
-        double total = range.toRadians();
-
-        angle = ((angle % total) + total) % total;
-
-        super.setPosition(angle / total);
+    public void setPosition(Angle angle) {
+        Angle normalized = angle.normalize(Angle.fromDegrees(0), Angle.fromDegrees(360));
+        double ratio = Math.clamp(normalized.ratio(range), 0.0, 1.0);
+        super.setPosition(ratio);
     }
 }
