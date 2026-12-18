@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import utils.TelemetryHandler;
 import utils.geometry.Pose2D;
 
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.DEBUGGER_MODES_GROUP + ": Camera Localizer OpMode",
     group = GroupConstants.DEBUGGER_MODES_GROUP

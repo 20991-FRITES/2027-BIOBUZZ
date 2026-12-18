@@ -13,6 +13,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
     name = GroupConstants.DEBUGGER_MODES_GROUP + ": Distance Sensor",
     group = GroupConstants.DEBUGGER_MODES_GROUP
 )*/
+
+@SuppressWarnings("unused")
 public class DistanceSensorDebugger extends OpMode {
     private static final String sensorId = "";
     private DistanceSensor distanceSensor;

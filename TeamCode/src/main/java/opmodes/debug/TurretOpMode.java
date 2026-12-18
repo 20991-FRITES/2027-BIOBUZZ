@@ -19,6 +19,7 @@ import utils.servo.AxonMini;
     group = GroupConstants.TEST_MODES_GROUP
 )
 @Config
+@SuppressWarnings("unused")
 public class TurretOpMode extends LinearOpMode {
     public static double REVOLUTIONS_PER_SECOND = 1.0;
 

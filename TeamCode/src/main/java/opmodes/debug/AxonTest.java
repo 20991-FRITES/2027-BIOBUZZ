@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.TEST_MODES_GROUP + ": Axon OpMode",
     group = GroupConstants.TEST_MODES_GROUP

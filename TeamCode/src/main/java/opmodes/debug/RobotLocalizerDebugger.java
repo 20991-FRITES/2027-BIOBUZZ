@@ -9,6 +9,8 @@ import utils.TelemetryHandler;
     name = GroupConstants.DEBUGGER_MODES_GROUP + ": RobotLocalizer",
     group = GroupConstants.DEBUGGER_MODES_GROUP
 )*/
+
+@SuppressWarnings("unused")
 public class RobotLocalizerDebugger extends OpModeBase {
     private RobotLocalizer localizer;
 

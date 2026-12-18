@@ -19,6 +19,7 @@ import utils.servo.AxonMini;
     group = GroupConstants.CALIBRATION_MODES_GROUP
 )
 @Config
+@SuppressWarnings("unused")
 public class TurretAlignmentOpMode extends LinearOpMode {
     private Turret turret;
 

@@ -5,6 +5,7 @@ import logic.Team;
 import opmodes.AutoOpModeFar;
 import opmodes.GroupConstants;
 
+@SuppressWarnings("unused")
 @Autonomous(
     name = GroupConstants.MAIN_MODES_GROUP + ": FAR Auto - RED Team",
     group = GroupConstants.MAIN_MODES_GROUP

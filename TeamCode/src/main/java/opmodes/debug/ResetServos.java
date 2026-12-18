@@ -9,6 +9,7 @@ import config.TurretConfig;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.CALIBRATION_MODES_GROUP + ": Reset Servos to Default pos",
     group = GroupConstants.CALIBRATION_MODES_GROUP

@@ -11,6 +11,8 @@ import logic.position.RobotPosition;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 
+
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.TEST_MODES_GROUP + ": Drivetrain OpMode",
     group = GroupConstants.TEST_MODES_GROUP

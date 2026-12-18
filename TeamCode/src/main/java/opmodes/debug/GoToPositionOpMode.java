@@ -15,6 +15,8 @@ import utils.geometry.Position2D;
     name = GroupConstants.DEBUGGER_MODES_GROUP + ": Go To Position",
     group = GroupConstants.DEBUGGER_MODES_GROUP
 )*/
+
+@SuppressWarnings("unused")
 public class GoToPositionOpMode extends OpModeBase {
     private static final Distance MIN_WALL_DISTANCE = new Distance(DistanceUnit.CM, 75);
 

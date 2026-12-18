@@ -13,6 +13,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
     name = GroupConstants.DEBUGGER_MODES_GROUP + ": Color Sensor",
     group = GroupConstants.DEBUGGER_MODES_GROUP
 )*/
+@SuppressWarnings("unused")
 public class ColorSensorDebugger extends OpMode {
     public static String sensorId = "color_sensor";
 

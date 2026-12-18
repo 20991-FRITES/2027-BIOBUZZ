@@ -5,6 +5,7 @@ import logic.Team;
 import opmodes.GroupConstants;
 import opmodes.ManualOpMode;
 
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.MAIN_MODES_GROUP + ": CHILD Manual - RED Team",
     group = GroupConstants.MAIN_MODES_GROUP

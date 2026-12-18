@@ -14,6 +14,7 @@ import utils.pidfl.PIDFLCoefficients;
 import utils.pidfl.PIDFLControllerMotor;
 import utils.servo.GBStandardServo;
 
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.TEST_MODES_GROUP + ": Shooter OpMode",
     group = GroupConstants.TEST_MODES_GROUP

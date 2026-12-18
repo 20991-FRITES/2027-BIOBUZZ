@@ -5,6 +5,7 @@ import logic.Team;
 import opmodes.GroupConstants;
 import opmodes.ShooterCalibrationOpMode;
 
+@SuppressWarnings("unused")
 @TeleOp(
     name = GroupConstants.CALIBRATION_MODES_GROUP + ": Shooter Calibration - BLUE Team",
     group = GroupConstants.CALIBRATION_MODES_GROUP
