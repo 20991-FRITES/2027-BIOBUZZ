@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Robot type="FirstInspires-FTC">
+    <LynxUsbDevice name="Expansion Hub Portal 1" parentModuleAddress="5"
+        serialNumber="changeme-serial">
+        <!-- Control Hub -->
+        <LynxModule name="Control Hub" port="1">
+            <goBILDA5202SeriesMotor name="${FRONT_LEFT_MOTOR}" port="0" />
+            <goBILDA5202SeriesMotor name="${BACK_LEFT_MOTOR}" port="1" />
+            <goBILDA5202SeriesMotor name="${INTAKE_MOTOR_1}" port="2" />
+            <goBILDA5202SeriesMotor name="${INTAKE_MOTOR_2}" port="3" />
+
+            <gbStandard name="${INTAKE_FRONT_SERVO}" port="0" />
+
+            <LynxEmbeddedIMU name="${IMU}" bus="0" port="0" />
+            <goBILDAPinpoint name="${ODOMETRY_POD}" bus="1" port="0" />
+
+        </LynxModule>
+
+        <!-- Expansion Hub -->
+        <LynxModule name="Expansion Hub" port="3">
+            <goBILDA5202SeriesMotor name="${FRONT_RIGHT_MOTOR}" port="0" />
+            <goBILDA5202SeriesMotor name="${BACK_RIGHT_MOTOR}" port="1" />
+            <goBILDA5202SeriesMotor name="${TRANSFER_MOTOR}" port="2" />
+            <goBILDA5202SeriesMotor name="${SHOOTER_MOTOR}" port="3" />
+
+            <gbStandard name="${SHOOTER_HOOD_SERVO}" port="0" />
+            <AxonMini name="${TURRET_SERVO_1}" port="1" />
+            <AxonMini name="${TURRET_SERVO_2}" port="2" />
+            <gbStandard name="${INTAKE_BACK_SERVO}" port="3" />
+
+            <AnalogInput name="${TURRET_SERVO_1_ENCODER}" port="0" />
+            <AnalogInput name="${TURRET_SERVO_2_ENCODER}" port="2" />
+        </LynxModule>
+    </LynxUsbDevice>
+</Robot>

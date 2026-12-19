@@ -1,12 +1,11 @@
-//
-// build.gradle in TeamCode
-//
-// Most of the definitions for building your module reside in a common, shared
-// file 'build.common.gradle'. Being factored in this way makes it easier to
-// integrate updates to the FTC into your code. If you really need to customize
-// the build definitions, you can place those customizations in this file, but
-// please think carefully as to whether such customizations are really necessary
-// before doing so.
+
+/*
+ * build.gradle in TeamCode
+ *
+ * Most of the definitions for building your module reside in a common, shared
+ * file 'build.common.gradle'. Being factored in this way makes it easier to
+ * integrate updates to the FTC into your code.
+ */
 
 buildscript {
     repositories {
@@ -16,6 +15,7 @@ buildscript {
             url 'https://repo.dairy.foundation/releases'
         }
     }
+
     dependencies {
         classpath 'dev.frozenmilk:Load:0.3.2'
     }
@@ -25,37 +25,148 @@ plugins {
     id "com.diffplug.spotless" version "8.12.0"
 }
 
-def cfOut = providers.exec { commandLine 'clang-format', '--version' }.standardOutput.asText.get()
-def cfVer = (cfOut =~ /version\s+([\d.]+)/)[0][1]
+// def cfOut = providers.exec {
+//     commandLine 'clang-format', '--version'
+// }.standardOutput.asText.get()
+// def cfVer = (cfOut =~ /version\s+([\d.]+)/)[0][1]
+
 spotless {
     java {
         target fileTree(dir: 'src', include: '**/*.java')
-        clangFormat(cfVer).style('file')
+        clangFormat("23.1.6").style('file')
         removeUnusedImports()
     }
 }
 
-// Include common definitions from above.
+// Include common definitions.
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
+
+// ----------- GENERATE HARDWARE MAP ---------------
+
+apply from: 'hardware.gradle'
+
+def hardware = project.hardware
+
+// Resolve paths during configuration.
+def templateFile = layout.projectDirectory.file(
+        "src/main/templates/main_config.xml"
+)
+
+def hardwareConfigFile = layout.projectDirectory.file(
+        "src/main/java/config/HardwareConfig.java"
+)
+
+// Keep generated resources separate from AGP's generated/res.
+def generatedRes = layout.buildDirectory.dir(
+        "generated/hardware-res"
+)
+
+def generatedXml = layout.buildDirectory.file(
+        "generated/hardware-res/xml/main_config.xml"
+)
+
+def generateHardwareConfig = tasks.register("generateHardwareConfig") {
+    inputs.file(templateFile)
+    inputs.file(hardwareConfigFile)
+    inputs.properties(hardware)
+
+    outputs.file(generatedXml)
+
+    doLast {
+        // Generate XML.
+        def xml = templateFile.asFile.getText("UTF-8")
+
+        hardware.each { key, value ->
+            xml = xml.replace("\${${key}}", value.toString())
+        }
+
+        // Check for unresolved placeholders.
+        def unresolved = (xml =~ /\$\{([^}]+)\}/).collect {
+            it[1]
+        }
+
+        if (!unresolved.isEmpty()) {
+            throw new GradleException(
+                    "Unresolved hardware placeholders in XML: " +
+                            unresolved.unique().join(", ")
+            )
+        }
+
+        def xmlFile = generatedXml.get().asFile
+        xmlFile.parentFile.mkdirs()
+        xmlFile.text = xml
+
+        // Update the existing HardwareConfig.java.
+        def javaFile = hardwareConfigFile.asFile
+        def javaText = javaFile.getText("UTF-8")
+
+        def constants = hardware.collect { key, value ->
+            "    public static final String ${key}_ID = \"${value}\";"
+        }.join("\n")
+
+        def markerPattern =
+                /(?s)\/\/ BEGIN GENERATED HARDWARE CONSTANTS.*?\/\/ END GENERATED HARDWARE CONSTANTS/
+
+        if (!(javaText =~ markerPattern).find()) {
+            throw new GradleException(
+                    "HardwareConfig.java is missing generated hardware constant markers."
+            )
+        }
+
+        def replacement =
+                "// BEGIN GENERATED HARDWARE CONSTANTS\n" +
+                        constants +
+                        "\n    // END GENERATED HARDWARE CONSTANTS"
+
+        javaText = javaText.replaceFirst(
+                markerPattern,
+                java.util.regex.Matcher.quoteReplacement(replacement)
+        )
+
+        javaFile.text = javaText
+    }
+}
+
+// ------ END GENERATE HARDWARE MAP -----
 
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
 
+    sourceSets {
+        main {
+            // Only include generated hardware XML resources.
+            res.srcDir(generatedRes)
+        }
+    }
+
     packagingOptions {
         jniLibs {
             pickFirsts += ['**/*.so']
+            useLegacyPackaging true
         }
-        jniLibs.useLegacyPackaging true
     }
 }
 
+// Ensure hardware XML is generated before Android build tasks.
+tasks.named("preBuild").configure {
+    dependsOn(generateHardwareConfig)
+}
+
 repositories {
-    maven { url = 'https://maven.brott.dev/' }
-    maven { url = 'https://mymaven.bylazar.com/releases' }
-    maven { url = 'https://repo.dairy.foundation/releases' }
+    maven {
+        url = 'https://maven.brott.dev/'
+    }
+
+    maven {
+        url = 'https://mymaven.bylazar.com/releases'
+    }
+
+    maven {
+        url = 'https://repo.dairy.foundation/releases'
+    }
 }
 
 dependencies {
@@ -63,11 +174,11 @@ dependencies {
 
     implementation 'com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0'
 
-    // PedroPathing 3.0.0 introduces tons of breaking changes, but nothing is documented.
-    // Screw them.
+    // PedroPathing 3.0.0 introduces breaking changes.
     implementation('com.pedropathing:ftc:2.1.2') {
         exclude group: 'com.acmerobotics.slothboard'
     }
+
     implementation('com.pedropathing:telemetry:1.0.0') {
         exclude group: 'com.acmerobotics.slothboard'
     }

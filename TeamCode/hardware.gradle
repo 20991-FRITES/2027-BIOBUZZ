@@ -1,0 +1,34 @@
+
+ext.hardware = [
+        // Drive motors
+        FRONT_LEFT_MOTOR: "front_left",
+        FRONT_RIGHT_MOTOR: "front_right",
+        BACK_LEFT_MOTOR: "back_left",
+        BACK_RIGHT_MOTOR: "back_right",
+
+        // Shooter
+        SHOOTER_MOTOR: "shooter",
+        SHOOTER_HOOD_SERVO: "hood",
+
+        // Transfer
+        TRANSFER_MOTOR: "transfer",
+
+        // Intake
+        INTAKE_MOTOR_1: "intake_front",
+        INTAKE_MOTOR_2: "intake_back",
+        INTAKE_FRONT_SERVO: "intake_front_servo",
+        INTAKE_BACK_SERVO: "intake_back_servo",
+
+        // Turret
+        TURRET_SERVO_1: "turret1",
+        TURRET_SERVO_2: "turret2",
+        TURRET_SERVO_1_ENCODER: "turret1_encoder",
+        TURRET_SERVO_2_ENCODER: "turret2_encoder",
+
+        // Sensors
+        IMU: "imu",
+        ODOMETRY_POD: "pinpoint",
+
+        // Camera
+        LIMELIGHT_CAMERA: "limelight"
+]
