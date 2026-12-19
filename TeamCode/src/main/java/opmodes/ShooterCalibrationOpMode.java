@@ -8,6 +8,7 @@ import modules.actuator.ShooterCalibrator;
 import modules.sensor.GamepadController;
 import utils.TelemetryHandler;
 import utils.geometry.Distance;
+import utils.servo.GBStandardServo;
 
 public class ShooterCalibrationOpMode extends OpModeBase {
     public ShooterCalibrationOpMode(Team team) { super(team, false, true); }
@@ -41,9 +42,7 @@ public class ShooterCalibrationOpMode extends OpModeBase {
         super.initialize();
         shooter = new ShooterCalibrator(
             hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID),
-            hardwareMap.get(
-                HardwareConfig.SHOOTER_HOOD_SERVO_TYPE, HardwareConfig.SHOOTER_HOOD_SERVO_ID
-            )
+            new GBStandardServo(hardwareMap, HardwareConfig.SHOOTER_HOOD_SERVO_ID)
         );
     }
 

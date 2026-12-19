@@ -1,17 +1,21 @@
 package utils.servo;
 
-import com.qualcomm.robotcore.hardware.ServoControllerEx;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.ServoConfigurationType;
 import utils.geometry.Angle;
 
 public class AxonMini extends ServoImplExEx {
-    public AxonMini(ServoControllerEx controller, int portNumber) {
+    public AxonMini(ServoImplEx servoImplEx) {
         super(
-            controller,
-            portNumber,
+            servoImplEx,
             ServoConfigurationType.getStandardServoType(),
             PwmRangeEx.fullRange,
             Angle.fromDegrees(350)
         );
+    }
+
+    public AxonMini(HardwareMap hardwareMap, String name) {
+        this(hardwareMap.get(ServoImplEx.class, name));
     }
 }

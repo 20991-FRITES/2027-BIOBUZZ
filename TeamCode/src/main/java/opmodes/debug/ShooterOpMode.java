@@ -62,7 +62,7 @@ public class ShooterOpMode extends LinearOpMode {
             DcMotor.RunMode.RUN_WITHOUT_ENCODER
         ); // Important to avoid an extra PID layer
 
-        hoodServo = hardwareMap.get(GBStandardServo.class, "hood");
+        hoodServo = new GBStandardServo(hardwareMap, "hood");
         hoodServo.setDirection(GBStandardServo.Direction.REVERSE);
 
         flywheelPID = new PIDFLControllerMotor(flywheelMotor, 2450);

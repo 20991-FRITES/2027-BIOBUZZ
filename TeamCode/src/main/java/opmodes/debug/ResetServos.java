@@ -2,12 +2,16 @@ package opmodes.debug;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import config.HardwareConfig;
 import config.ShooterConfig;
 import config.TurretConfig;
+import java.util.function.BiFunction;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
+import utils.servo.AxonMini;
+import utils.servo.GBStandardServo;
+import utils.servo.ServoImplExEx;
 
 @SuppressWarnings("unused")
 @TeleOp(
@@ -36,25 +40,19 @@ public class ResetServos extends OpMode {
     public void start() {
         resetServo(
             HardwareConfig.SHOOTER_HOOD_SERVO_ID,
-            HardwareConfig.SHOOTER_HOOD_SERVO_TYPE,
+            GBStandardServo::new,
             ShooterConfig.HOOD_RESET_POSITION
         );
 
-        resetServo(
-            HardwareConfig.TURRET_SERVO_1_ID,
-            HardwareConfig.TURRET_SERVO_1_TYPE,
-            TurretConfig.DEFAULT_SERVO_POS
-        );
-        resetServo(
-            HardwareConfig.TURRET_SERVO_2_ID,
-            HardwareConfig.TURRET_SERVO_2_TYPE,
-            TurretConfig.DEFAULT_SERVO_POS
-        );
+        resetServo(HardwareConfig.TURRET_SERVO_1_ID, AxonMini::new, TurretConfig.DEFAULT_SERVO_POS);
+        resetServo(HardwareConfig.TURRET_SERVO_2_ID, AxonMini::new, TurretConfig.DEFAULT_SERVO_POS);
     }
 
-    private void resetServo(String id, Class<? extends Servo> type, double position) {
+    private void resetServo(
+        String id, BiFunction<HardwareMap, String, ? extends ServoImplExEx> factory, double position
+    ) {
         try {
-            hardwareMap.get(type, id).setPosition(position);
+            factory.apply(hardwareMap, id).setPosition(position);
         } catch (IllegalArgumentException e) {
             TelemetryHandler.addLine("Servo `" + id + "` was not found and could not be reset");
         }

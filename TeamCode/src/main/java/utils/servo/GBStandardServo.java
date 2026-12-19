@@ -1,14 +1,21 @@
 package utils.servo;
 
-import androidx.annotation.NonNull;
-import com.qualcomm.robotcore.hardware.ServoControllerEx;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.ServoConfigurationType;
 import utils.geometry.Angle;
 
 public class GBStandardServo extends ServoImplExEx {
-    public GBStandardServo(
-        ServoControllerEx controller, int portNumber, @NonNull ServoConfigurationType servoType
-    ) {
-        super(controller, portNumber, servoType, PwmRangeEx.fullRange, Angle.fromDegrees(300));
+    public GBStandardServo(ServoImplEx servoImplEx) {
+        super(
+            servoImplEx,
+            ServoConfigurationType.getStandardServoType(),
+            PwmRangeEx.fullRange,
+            Angle.fromDegrees(300)
+        );
+    }
+
+    public GBStandardServo(HardwareMap hardwareMap, String name) {
+        this(hardwareMap.get(ServoImplEx.class, name));
     }
 }

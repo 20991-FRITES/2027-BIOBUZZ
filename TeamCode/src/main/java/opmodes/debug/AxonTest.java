@@ -4,9 +4,9 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.Servo;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
+import utils.servo.AxonMini;
 
 @SuppressWarnings("unused")
 @TeleOp(
@@ -19,7 +19,7 @@ public class AxonTest extends LinearOpMode {
     public static String AXON_ENCODER_ID = "encoder";
     public static double AXON_POS = 0.0;
 
-    private Servo axon;
+    private AxonMini axon;
     private AnalogInput encoder;
 
     @Override
@@ -36,7 +36,7 @@ public class AxonTest extends LinearOpMode {
     private void initialize() {
         TelemetryHandler.instantiate(telemetry);
 
-        axon = hardwareMap.get(Servo.class, AXON_ID);
+        axon = new AxonMini(hardwareMap, AXON_ID);
         encoder = hardwareMap.get(AnalogInput.class, AXON_ENCODER_ID);
     }
 

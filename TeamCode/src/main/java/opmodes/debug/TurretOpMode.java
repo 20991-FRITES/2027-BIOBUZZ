@@ -50,10 +50,9 @@ public class TurretOpMode extends LinearOpMode {
         runtime = new ElapsedTime();
         gamepadController = new GamepadController(runtime, gamepad1);
 
-        AxonMini turret1 =
-            hardwareMap.get(HardwareConfig.TURRET_SERVO_1_TYPE, HardwareConfig.TURRET_SERVO_1_ID);
-        AxonMini turret2 =
-            hardwareMap.get(HardwareConfig.TURRET_SERVO_2_TYPE, HardwareConfig.TURRET_SERVO_2_ID);
+        AxonMini turret1 = new AxonMini(hardwareMap, HardwareConfig.TURRET_SERVO_1_ID);
+        AxonMini turret2 = new AxonMini(hardwareMap, HardwareConfig.TURRET_SERVO_2_ID);
+
         AnalogInput turretEncoder1 =
             hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
         AnalogInput turretEncoder2 =

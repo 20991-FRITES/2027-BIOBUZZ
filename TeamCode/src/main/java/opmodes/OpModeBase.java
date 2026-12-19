@@ -1,12 +1,9 @@
 package opmodes;
 
 import com.pedropathing.follower.Follower;
-import com.qualcomm.hardware.lynx.LynxDcMotorController;
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.lynx.LynxServoController;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import config.HardwareConfig;
 import java.util.List;
@@ -23,7 +20,6 @@ import modules.sensor.GamepadController;
 import pedropathing.Constants;
 import utils.LynxModuleEx;
 import utils.TelemetryHandler;
-import utils.servo.AxonMini;
 import utils.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
@@ -102,9 +98,8 @@ public abstract class OpModeBase extends LinearOpMode {
         this.shotHandler = new ShotHandler(transfer);
 
         DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID);
-        GBStandardServo hoodServo = hardwareMap.get(
-            HardwareConfig.SHOOTER_HOOD_SERVO_TYPE, HardwareConfig.SHOOTER_HOOD_SERVO_ID
-        );
+        GBStandardServo hoodServo =
+            new GBStandardServo(hardwareMap, HardwareConfig.SHOOTER_HOOD_SERVO_ID);
         shooter = new Shooter(shooterMotor, hoodServo);
     }
 
