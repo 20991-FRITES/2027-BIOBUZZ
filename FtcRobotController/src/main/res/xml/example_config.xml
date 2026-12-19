@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Robot type="FirstInspires-FTC">
+    <LynxUsbDevice name="REV Hub" serialNumber="FakeUSB:03b09596-4072-4d2e-acb7-685ccd6184e8" parentModuleAddress="2">
+        <LynxModule name="Expansion Hub 1" port="2">
+            <goBILDA5202SeriesMotor name="motor1" port="0" />
+            <goBILDA5202SeriesMotor name="motor2" port="1" />
+            <goBILDA5202SeriesMotor name="motor3" port="2" />
+            <goBILDA5202SeriesMotor name="motor4" port="3" />
+            <gbStandard name="hood" port="0" />
+            <AxonMini name="turret1" port="1" />
+            <AxonMini name="turret2" port="2" />
+            <Servo name="servo3" port="3" />
+            <Servo name="servo4" port="4" />
+            <Servo name="servo5" port="5" />
+            <AnalogInput name="analog1" port="0" />
+            <AnalogInput name="analog2" port="1" />
+            <AnalogInput name="analog3" port="2" />
+            <AnalogInput name="analog4" port="3" />
+            <DigitalDevice name="dig1" port="0" />
+            <DigitalDevice name="dig2" port="1" />
+            <DigitalDevice name="dig3" port="2" />
+            <DigitalDevice name="dig4" port="3" />
+            <DigitalDevice name="dig5" port="4" />
+            <goBILDAPinpoint name="pinpoint" port="0" bus="0" />
+            <LynxEmbeddedIMU name="" port="1" bus="0" />
+            <AdafruitColorSensor name="abc" port="0" bus="1" />
+        </LynxModule>
+        <LynxModule name="Expansion Hub 2" port="3">
+        </LynxModule>
+    </LynxUsbDevice>
+</Robot>
