@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Map;
+import lib.servo.GBStandardServo;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
-import lib.servo.GBStandardServo;
 
 public class ShooterCalibrator extends Shooter {
     private final Map<Distance, AbstractMap.SimpleEntry<Double, Double>> savedCalibrationData =

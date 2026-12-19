@@ -16,12 +16,12 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import java.util.HashMap;
+import lib.servo.GBStandardServo;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.pidfl.PIDFLControllerMotor;
-import lib.servo.GBStandardServo;
 
 public class Shooter implements RobotActuatorModule {
     private final DcMotorEx motor;

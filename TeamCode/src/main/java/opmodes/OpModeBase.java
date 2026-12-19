@@ -8,6 +8,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import config.DirectHardwareConfig;
 import config.HardwareConfig;
 import java.util.List;
+import lib.LynxModuleEx;
+import lib.motor.GBYellowJacket;
+import lib.servo.AxonMini;
+import lib.servo.GBStandardServo;
 import logic.Movement;
 import logic.ShotCalculator;
 import logic.ShotHandler;
@@ -19,10 +23,7 @@ import modules.actuator.Transfer;
 import modules.sensor.BatteryMonitor;
 import modules.sensor.GamepadController;
 import pedropathing.Constants;
-import lib.LynxModuleEx;
 import utils.TelemetryHandler;
-import lib.servo.AxonMini;
-import lib.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;
@@ -63,8 +64,6 @@ public abstract class OpModeBase extends LinearOpMode {
         for (LynxModuleEx hub : hubs) {
             hub.setBulkCachingMode(LynxModuleEx.BulkCachingMode.MANUAL);
         }
-
-        AxonMini axon1 = DirectHardwareConfig.axon1.create(hubs);
 
         runtime = new ElapsedTime();
 

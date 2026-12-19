@@ -1,10 +1,10 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import utils.geometry.Distance;
-import utils.geometry.Vector2D;
 import lib.servo.AxonMini;
 import lib.servo.GBStandardServo;
+import utils.geometry.Distance;
+import utils.geometry.Vector2D;
 
 @Config
 public class HardwareConfig {

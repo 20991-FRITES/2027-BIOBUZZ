@@ -6,13 +6,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import config.HardwareConfig;
+import lib.servo.AxonMini;
 import modules.actuator.Turret;
 import modules.sensor.GamepadController;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 import utils.TimeHelpers;
 import utils.geometry.Angle;
-import lib.servo.AxonMini;
 
 @TeleOp(
     name = GroupConstants.CALIBRATION_MODES_GROUP + ": Turret Alignment OpMode",

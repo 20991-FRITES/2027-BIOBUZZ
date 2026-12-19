@@ -4,9 +4,9 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.Servo;
 import config.TurretConfig;
 import java.util.HashMap;
+import lib.servo.AxonMini;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
-import lib.servo.AxonMini;
 
 public class Turret implements RobotActuatorModule {
     private final AxonMini servo1;

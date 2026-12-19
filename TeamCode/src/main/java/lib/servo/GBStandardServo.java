@@ -8,7 +8,9 @@ import com.qualcomm.robotcore.hardware.configuration.annotations.ServoType;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.ServoConfigurationType;
 import utils.geometry.Angle;
 
-@ServoType(flavor = ServoFlavor.STANDARD, xmlTag = "gbStandard", usPulseLower = 500, usPulseUpper = 2500)
+@ServoType(
+    flavor = ServoFlavor.STANDARD, xmlTag = "gbStandard", usPulseLower = 500, usPulseUpper = 2500
+)
 @DeviceProperties(name = "GB Standard Servo", xmlTag = "gbStandard", defaultDevice = false)
 public class GBStandardServo extends ServoImplExEx {
     public GBStandardServo(

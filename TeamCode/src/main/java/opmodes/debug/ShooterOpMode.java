@@ -6,13 +6,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import lib.servo.GBStandardServo;
 import modules.sensor.GamepadController;
 import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 import utils.TimeHelpers;
 import utils.pidfl.PIDFLCoefficients;
 import utils.pidfl.PIDFLControllerMotor;
-import lib.servo.GBStandardServo;
 
 @SuppressWarnings("unused")
 @TeleOp(
