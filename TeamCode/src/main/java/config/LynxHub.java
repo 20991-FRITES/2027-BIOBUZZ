@@ -6,11 +6,7 @@ public enum LynxHub {
 
     private final int address;
 
-    LynxHub(int address) {
-        this.address = address;
-    }
+    LynxHub(int address) { this.address = address; }
 
-    public int getAddress() {
-        return address;
-    }
+    public int getAddress() { return address; }
 }

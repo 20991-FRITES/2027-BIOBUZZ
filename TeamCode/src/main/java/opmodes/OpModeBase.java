@@ -1,18 +1,12 @@
 package opmodes;
 
 import com.pedropathing.follower.Follower;
-import com.qualcomm.hardware.lynx.LynxDcMotorController;
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.lynx.LynxServoController;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
 import config.DirectHardwareConfig;
 import config.HardwareConfig;
-
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import logic.Movement;
 import logic.ShotCalculator;
@@ -28,6 +22,7 @@ import pedropathing.Constants;
 import utils.LynxModuleEx;
 import utils.TelemetryHandler;
 import utils.servo.AxonMini;
+import utils.servo.GBProtonServo;
 import utils.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
@@ -70,7 +65,7 @@ public abstract class OpModeBase extends LinearOpMode {
             hub.setBulkCachingMode(LynxModuleEx.BulkCachingMode.MANUAL);
         }
 
-        AxonMini axon1 = (AxonMini) DirectHardwareConfig.axon1.deviceClass.getConstructors()[0].newInstance(hubs.get(DirectHardwareConfig.axon1.hub.getAddress()), DirectHardwareConfig.axon1.port);
+        AxonMini axon1 = DirectHardwareConfig.axon1.create(hubs);
 
         runtime = new ElapsedTime();
 
