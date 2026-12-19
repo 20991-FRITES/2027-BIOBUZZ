@@ -1,9 +1,8 @@
 package config;
 
 import com.acmerobotics.dashboard.config.Config;
-import utils.DeviceConfig;
-import utils.servo.AxonMini;
-import utils.servo.GBProtonServo;
+import lib.DeviceConfig;
+import lib.servo.AxonMini;
 
 @Config
 public class DirectHardwareConfig {

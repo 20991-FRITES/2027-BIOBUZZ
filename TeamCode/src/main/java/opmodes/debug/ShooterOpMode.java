@@ -12,7 +12,7 @@ import utils.TelemetryHandler;
 import utils.TimeHelpers;
 import utils.pidfl.PIDFLCoefficients;
 import utils.pidfl.PIDFLControllerMotor;
-import utils.servo.GBStandardServo;
+import lib.servo.GBStandardServo;
 
 @SuppressWarnings("unused")
 @TeleOp(

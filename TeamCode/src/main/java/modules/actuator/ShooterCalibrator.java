@@ -9,7 +9,7 @@ import java.util.Map;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
-import utils.servo.GBStandardServo;
+import lib.servo.GBStandardServo;
 
 public class ShooterCalibrator extends Shooter {
     private final Map<Distance, AbstractMap.SimpleEntry<Double, Double>> savedCalibrationData =

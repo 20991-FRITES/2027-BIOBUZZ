@@ -1,4 +1,4 @@
-package utils;
+package lib;
 
 import com.qualcomm.hardware.lynx.LynxController;
 import com.qualcomm.hardware.lynx.LynxModule;

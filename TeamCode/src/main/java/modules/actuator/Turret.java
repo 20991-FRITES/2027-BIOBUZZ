@@ -6,7 +6,7 @@ import config.TurretConfig;
 import java.util.HashMap;
 import utils.TelemetryHandler;
 import utils.geometry.Angle;
-import utils.servo.AxonMini;
+import lib.servo.AxonMini;
 
 public class Turret implements RobotActuatorModule {
     private final AxonMini servo1;

@@ -19,11 +19,10 @@ import modules.actuator.Transfer;
 import modules.sensor.BatteryMonitor;
 import modules.sensor.GamepadController;
 import pedropathing.Constants;
-import utils.LynxModuleEx;
+import lib.LynxModuleEx;
 import utils.TelemetryHandler;
-import utils.servo.AxonMini;
-import utils.servo.GBProtonServo;
-import utils.servo.GBStandardServo;
+import lib.servo.AxonMini;
+import lib.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;

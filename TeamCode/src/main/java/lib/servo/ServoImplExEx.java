@@ -1,4 +1,4 @@
-package utils.servo;
+package lib.servo;
 
 import androidx.annotation.NonNull;
 import com.qualcomm.robotcore.hardware.ServoControllerEx;

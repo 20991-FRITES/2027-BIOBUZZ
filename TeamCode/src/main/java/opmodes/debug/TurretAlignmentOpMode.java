@@ -12,7 +12,7 @@ import opmodes.GroupConstants;
 import utils.TelemetryHandler;
 import utils.TimeHelpers;
 import utils.geometry.Angle;
-import utils.servo.AxonMini;
+import lib.servo.AxonMini;
 
 @TeleOp(
     name = GroupConstants.CALIBRATION_MODES_GROUP + ": Turret Alignment OpMode",

@@ -21,7 +21,7 @@ import utils.TelemetryHandler;
 import utils.geometry.Angle;
 import utils.geometry.Distance;
 import utils.pidfl.PIDFLControllerMotor;
-import utils.servo.GBStandardServo;
+import lib.servo.GBStandardServo;
 
 public class Shooter implements RobotActuatorModule {
     private final DcMotorEx motor;

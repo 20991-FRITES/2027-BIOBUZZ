@@ -1,4 +1,4 @@
-package utils.servo;
+package lib.servo;
 
 import com.qualcomm.robotcore.hardware.PwmControl;
 
