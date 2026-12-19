@@ -8,7 +8,11 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import config.DirectHardwareConfig;
 import config.HardwareConfig;
+
+import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import logic.Movement;
 import logic.ShotCalculator;
@@ -65,6 +69,8 @@ public abstract class OpModeBase extends LinearOpMode {
         for (LynxModuleEx hub : hubs) {
             hub.setBulkCachingMode(LynxModuleEx.BulkCachingMode.MANUAL);
         }
+
+        AxonMini axon1 = (AxonMini) DirectHardwareConfig.axon1.deviceClass.getConstructors()[0].newInstance(hubs.get(DirectHardwareConfig.axon1.hub.getAddress()), DirectHardwareConfig.axon1.port);
 
         runtime = new ElapsedTime();
 
