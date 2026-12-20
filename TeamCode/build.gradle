@@ -54,7 +54,7 @@ def templateFile = layout.projectDirectory.file(
 )
 
 def hardwareConfigFile = layout.projectDirectory.file(
-        "src/main/java/config/HardwareConfig.java"
+        "src/main/java/org/firstinspires/ftc/teamcode/config/HardwareConfig.java"
 )
 
 // Keep generated resources separate from AGP's generated/res.
