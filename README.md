@@ -1,16 +1,9 @@
 <div align="center">
-  <img src="./images/frites_text.png"
-       alt="FRITES Team Logo"
-       height="110"
-       style="border-radius: 0 !important;">
-
-&nbsp;&nbsp;&nbsp;&nbsp;
-
-<img src="./images/season.png"
-alt="BioBuzz Season Logo"
-height="110"
-style="border-radius: 0 !important;">
+  <img src="./images/frites_text.png" alt="FRITES Team Logo" height="110">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="./images/season.png" alt="BioBuzz Season Logo" height="110">
 </div>
+<br>
 
 ## Welcome !
 
