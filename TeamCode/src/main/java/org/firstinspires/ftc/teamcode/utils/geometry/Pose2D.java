@@ -1,0 +1,141 @@
+package org.firstinspires.ftc.teamcode.utils.geometry;
+
+import androidx.annotation.NonNull;
+import com.pedropathing.geometry.Pose;
+import org.firstinspires.ftc.teamcode.config.FieldConfig;
+import java.util.Locale;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
+
+public class Pose2D {
+    private final Position2D position;
+    private final Angle heading;
+
+    public Pose2D(
+        DistanceUnit distanceUnit, double x, double y, AngleUnit headingUnit, double heading
+    ) {
+        this.position = new Position2D(distanceUnit, x, y);
+        this.heading = new Angle(headingUnit, heading);
+    }
+
+    public Pose2D(Distance x, Distance y, Angle heading) {
+        this(
+            DistanceUnit.MM,
+            x.getValue(DistanceUnit.MM),
+            y.getValue(DistanceUnit.MM),
+            AngleUnit.RADIANS,
+            heading.get(AngleUnit.RADIANS)
+        );
+    }
+
+    public Pose2D(Position2D position, Angle heading) {
+        this(position.getX(), position.getY(), heading);
+    }
+
+    public Pose2D() { this(DistanceUnit.MM, 0, 0, AngleUnit.RADIANS, 0); }
+
+    public Position2D getPosition() { return position; }
+
+    /// The x component converted to the desired distance unit
+    public double getX(DistanceUnit unit) { return position.getX(unit); }
+
+    /// The x component as a Distance object
+    public Distance getX() { return position.getX(); }
+
+    /// The y component converted to the desired distance unit
+    public double getY(DistanceUnit unit) { return position.getY(unit); }
+
+    /// The y component as a Distance object
+    public Distance getY() { return position.getY(); }
+
+    /// The heading converted to the desired angle unit
+    public double getHeading(AngleUnit unit) { return heading.get(unit); }
+
+    /// The heading as an Angle object
+    public Angle getHeading() { return heading; }
+
+    public boolean hasNaN() { return position.hasNaN() || heading.isNaN(); }
+
+    /// Translates this Pose2D by a Vector2D
+    public Pose2D add(Vector2D other) { return new Pose2D(position.add(other), heading); }
+
+    /// Rotates the heading of this Pose2D by the given angle
+    public Pose2D add(Angle other) { return new Pose2D(position, heading.add(other)); }
+
+    public Pose2D add(Transform2D other) {
+        return new Pose2D(position.add(other.getTranslation()), heading.add(other.getRotation()));
+    }
+
+    public Transform2D subtract(Pose2D other) {
+        return new Transform2D(
+            position.subtract(other.getPosition()), heading.subtract(other.getHeading())
+        );
+    }
+
+    /// Converts a local displacement into world coordinates and adds it to this
+    /// pose's position
+    public Position2D addRelative(Vector2D other) {
+        Vector2D rotatedOther = other.rotate(heading);
+        return position.add(rotatedOther);
+    }
+
+    /// Converts a PedroCoordinates Pose to a Pose2D.
+    public static Pose2D fromPedropathingPose(Pose pose) {
+        return new Pose2D(
+            DistanceUnit.INCH, pose.getX(), pose.getY(), AngleUnit.RADIANS, pose.getHeading()
+        );
+    }
+
+    /// Converts this Pose2D to a PedroCoordinates Pose.
+    public Pose toPedropathingPose() {
+        return new Pose(
+            getX(DistanceUnit.INCH), getY(DistanceUnit.INCH), getHeading(AngleUnit.RADIANS)
+        );
+    }
+
+    /// Converts an FTC navigation Pose2D object to a Pose2D object, changing the coordinate system
+    /// accordingly
+    public static Pose2D fromNavigationPose2D(
+        org.firstinspires.ftc.robotcore.external.navigation.Pose2D navPose
+    ) {
+        double newX = navPose.getY(DistanceUnit.INCH) + FieldConfig.FIELD_SIZE.toInches() / 2;
+        double newY = -navPose.getX(DistanceUnit.INCH) + FieldConfig.FIELD_SIZE.toInches() / 2;
+        double newHeading = navPose.getHeading(AngleUnit.RADIANS) - Math.PI / 2;
+
+        return new Pose2D(DistanceUnit.INCH, newX, newY, AngleUnit.RADIANS, newHeading);
+    }
+
+    /// Converts an FTC navigation Pose3D object to a Pose2D object, changing the coordinate system
+    /// accordingly
+    public static Pose2D fromNavigationPose3D(
+        org.firstinspires.ftc.robotcore.external.navigation.Pose3D navPose
+    ) {
+        Position pos = navPose.getPosition();
+        double angle = navPose.getOrientation().getYaw(AngleUnit.DEGREES);
+        org.firstinspires.ftc.robotcore.external.navigation.Pose2D navPose2 =
+            new org.firstinspires.ftc.robotcore.external.navigation.Pose2D(
+                pos.unit, pos.x, pos.y, AngleUnit.DEGREES, angle
+            );
+        return fromNavigationPose2D(navPose2);
+    }
+
+    /// Converts this Pose2D to an FTC navigation Pose2D object, changing the coordinate system
+    /// accordingly.
+    public org.firstinspires.ftc.robotcore.external.navigation.Pose2D toNavigationPose2D() {
+        double newX = -getY().toInches() + FieldConfig.FIELD_SIZE.toInches() / 2;
+        double newY = getX().toInches() - FieldConfig.FIELD_SIZE.toInches() / 2;
+        double newHeading = getHeading().toRadians() + Math.PI / 2;
+
+        return new org.firstinspires.ftc.robotcore.external.navigation.Pose2D(
+            DistanceUnit.INCH, newX, newY, AngleUnit.RADIANS, newHeading
+        );
+    }
+
+    @NonNull
+    public String toString() {
+        return String.format(
+            Locale.ENGLISH, "(Pose2D) x=%s, y=%s, heading=%s", getX(), getY(), getHeading()
+        );
+    }
+}
