@@ -8,8 +8,12 @@ import com.qualcomm.robotcore.hardware.configuration.annotations.ServoType;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.ServoConfigurationType;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 
-@ServoType(flavor = ServoFlavor.STANDARD, xmlTag = "gbStandard", usPulseLower = 500, usPulseUpper = 2500)
-@DeviceProperties(name = "GB 2000 Series Dual Mode Servo", xmlTag = "gbStandard", defaultDevice = false)
+@ServoType(
+    flavor = ServoFlavor.STANDARD, xmlTag = "gbStandard", usPulseLower = 500, usPulseUpper = 2500
+)
+@DeviceProperties(
+    name = "GB 2000 Series Dual Mode Servo", xmlTag = "gbStandard", defaultDevice = false
+)
 public class GBStandardServo extends ServoImplExEx {
     public GBStandardServo(ServoImplEx servoImplEx) {
         super(

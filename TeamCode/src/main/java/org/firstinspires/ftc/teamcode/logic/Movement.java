@@ -20,11 +20,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import java.util.HashMap;
 import java.util.Objects;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.logic.field.PlayingField;
 import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.modules.actuator.MecanumDrive;
 import org.firstinspires.ftc.teamcode.modules.actuator.RobotActuatorModule;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 import org.firstinspires.ftc.teamcode.utils.geometry.Pose2D;
@@ -437,8 +437,11 @@ public class Movement implements RobotActuatorModule {
         }
     }
 
-    private record
-        MatchContext(RobotPosition robotPosition, ShotCalculator shotCalculator, Team team) {
+    private static class MatchContext {
+        private final RobotPosition robotPosition;
+        private final ShotCalculator shotCalculator;
+        private final Team team;
+
         private MatchContext(
             RobotPosition robotPosition, ShotCalculator shotCalculator, Team team
         ) {

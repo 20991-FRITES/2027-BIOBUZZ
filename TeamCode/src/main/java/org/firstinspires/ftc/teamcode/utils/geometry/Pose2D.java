@@ -2,11 +2,11 @@ package org.firstinspires.ftc.teamcode.utils.geometry;
 
 import androidx.annotation.NonNull;
 import com.pedropathing.geometry.Pose;
-import org.firstinspires.ftc.teamcode.config.FieldConfig;
 import java.util.Locale;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
+import org.firstinspires.ftc.teamcode.config.FieldConfig;
 
 public class Pose2D {
     private final Position2D position;

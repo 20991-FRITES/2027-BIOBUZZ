@@ -1,4 +1,3 @@
-
 /*
  * build.gradle in TeamCode
  *
@@ -25,15 +24,15 @@ plugins {
     id "com.diffplug.spotless" version "8.12.0"
 }
 
-// def cfOut = providers.exec {
-//     commandLine 'clang-format', '--version'
-// }.standardOutput.asText.get()
-// def cfVer = (cfOut =~ /version\s+([\d.]+)/)[0][1]
+def cfOut = providers.exec {
+    commandLine 'sh', '-c', 'clang-format --version'
+}.standardOutput.asText.get()
+def cfVer = (cfOut =~ /version\s+([\d.]+)/)[0][1]
 
 spotless {
     java {
         target fileTree(dir: 'src', include: '**/*.java')
-        clangFormat("23.1.6").style('file')
+        clangFormat(cfVer).style('file')
         removeUnusedImports()
     }
 }

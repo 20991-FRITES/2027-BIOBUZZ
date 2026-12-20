@@ -8,7 +8,9 @@ import com.qualcomm.robotcore.hardware.configuration.annotations.ServoType;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.ServoConfigurationType;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 
-@ServoType(flavor = ServoFlavor.STANDARD, usPulseLower = 500, usPulseUpper = 2500, xmlTag = "AxonMini")
+@ServoType(
+    flavor = ServoFlavor.STANDARD, usPulseLower = 500, usPulseUpper = 2500, xmlTag = "AxonMini"
+)
 @DeviceProperties(name = "Axon MINI Servo MK2", xmlTag = "AxonMini", defaultDevice = false)
 public class AxonMini extends ServoImplExEx {
     public AxonMini(ServoImplEx servoImplEx) {

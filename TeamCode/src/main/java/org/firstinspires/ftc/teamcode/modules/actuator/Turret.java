@@ -2,8 +2,8 @@ package org.firstinspires.ftc.teamcode.modules.actuator;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.Servo;
-import org.firstinspires.ftc.teamcode.config.TurretConfig;
 import java.util.HashMap;
+import org.firstinspires.ftc.teamcode.config.TurretConfig;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
