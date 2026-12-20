@@ -5,6 +5,8 @@
 </div>
 <br>
 
+[![Build & Check](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml/badge.svg)](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml)
+
 ## Welcome !
 
 This is the codebase for the FTC team FRITES (20991 from France) during the 2026-27 BioBuzz season.
