@@ -10,15 +10,13 @@ public class ServoImplExEx extends ServoImplEx {
     private final Angle range;
 
     public ServoImplExEx(
-            ServoControllerEx servoController,
+        ServoControllerEx servoController,
         int portNumber,
         @NonNull ServoConfigurationType servoType,
         PwmRange pwmRange,
         Angle range
     ) {
-        super(
-            servoController, portNumber, servoType
-        );
+        super(servoController, portNumber, servoType);
         this.setPwmRange(pwmRange);
         this.range = range;
     }
