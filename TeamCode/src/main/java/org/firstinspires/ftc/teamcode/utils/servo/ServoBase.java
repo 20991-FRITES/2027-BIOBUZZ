@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.ServoConfigurationType;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 
-public class ServoImplExEx extends ServoImplEx {
+public class ServoBase extends ServoImplEx {
     private final Angle range;
 
-    public ServoImplExEx(
+    public ServoBase(
         ServoControllerEx servoController,
         int portNumber,
         @NonNull ServoConfigurationType servoType,
