@@ -18,14 +18,13 @@ import org.firstinspires.ftc.teamcode.modules.actuator.Transfer;
 import org.firstinspires.ftc.teamcode.modules.sensor.BatteryMonitor;
 import org.firstinspires.ftc.teamcode.modules.sensor.GamepadController;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
-import org.firstinspires.ftc.teamcode.utils.LynxModuleEx;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;
 
-    protected List<LynxModuleEx> hubs;
+    protected List<LynxModule> hubs;
 
     protected final Team team;
     protected final boolean useFarStartPose;
@@ -57,9 +56,9 @@ public abstract class OpModeBase extends LinearOpMode {
         TelemetryHandler.instantiate(telemetry);
 
         // For better performance, update only once per frame
-        hubs = hardwareMap.getAll(LynxModuleEx.class);
-        for (LynxModuleEx hub : hubs) {
-            hub.setBulkCachingMode(LynxModuleEx.BulkCachingMode.MANUAL);
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
         runtime = new ElapsedTime();
