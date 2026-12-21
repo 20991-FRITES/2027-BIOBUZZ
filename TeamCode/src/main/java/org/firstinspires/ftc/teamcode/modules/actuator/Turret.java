@@ -66,7 +66,7 @@ public class Turret implements RobotActuatorModule {
     private Angle getServoAngle(AnalogInput encoder) {
         double pos = encoder.getVoltage() / encoder.getMaxVoltage();
         return Angle.fromDegrees(360)
-            .multiply(pos + TurretConfig.DEFAULT_SERVO_POS)
+            .multiply(pos - TurretConfig.DEFAULT_SERVO_POS)
             .multiply(TurretConfig.SERVO_TO_TURRET_RATIO);
     }
 
