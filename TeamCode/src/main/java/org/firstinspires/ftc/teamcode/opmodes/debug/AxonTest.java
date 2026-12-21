@@ -36,7 +36,7 @@ public class AxonTest extends LinearOpMode {
     private void initialize() {
         TelemetryHandler.instantiate(telemetry);
 
-        axon = new AxonMini(hardwareMap, AXON_ID);
+        axon = hardwareMap.get(AxonMini.class, AXON_ID);
         encoder = hardwareMap.get(AnalogInput.class, AXON_ENCODER_ID);
     }
 

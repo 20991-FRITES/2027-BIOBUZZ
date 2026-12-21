@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.TimeHelpers;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
+import org.firstinspires.ftc.teamcode.utils.mock.AnalogAxonInputMock;
+import org.firstinspires.ftc.teamcode.utils.mock.AxonMiniMock;
 import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
 
 @TeleOp(
@@ -53,14 +55,23 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         runtime = new ElapsedTime();
         gamepadController = new GamepadController(runtime, gamepad1);
 
-        AxonMini turret1 = new AxonMini(hardwareMap, HardwareConfig.TURRET_SERVO_1_ID);
-        AxonMini turret2 = new AxonMini(hardwareMap, HardwareConfig.TURRET_SERVO_2_ID);
+        AxonMini turret1 = hardwareMap.get(AxonMini.class, HardwareConfig.TURRET_SERVO_1_ID);
+        AxonMini turret2 = hardwareMap.get(AxonMini.class, HardwareConfig.TURRET_SERVO_2_ID);
+
         AnalogInput turretEncoder1 =
             hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
         AnalogInput turretEncoder2 =
             hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_2_ENCODER_ID);
 
+        if (turretEncoder1 instanceof AnalogAxonInputMock && turret1 instanceof AxonMiniMock) {
+            ((AxonMiniMock) turret1).associateMockEncoder((AnalogAxonInputMock) turretEncoder1);
+            ((AxonMiniMock) turret2).associateMockEncoder((AnalogAxonInputMock) turretEncoder2);
+        }
+
         turret = new Turret(turret1, turret2, turretEncoder1, turretEncoder2);
+
+        telemetry.addLine("Caution: Running start will move the turret.");
+        TelemetryHandler.update();
     }
 
     private Angle getPreciseTurretPosition(int readings) {
@@ -83,6 +94,8 @@ public class TurretAlignmentOpMode extends LinearOpMode {
     }
 
     private void firstStep() {
+        telemetry.addLine("Homing turret...");
+        TelemetryHandler.update();
         turret.setTargetDir(homeAngle);
         turret.apply();
 
@@ -91,6 +104,8 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         turret.powerOffServos();
 
         startEncoderAngle = getPreciseTurretPosition(25);
+        telemetry.clear();
+        TelemetryHandler.update();
     }
 
     private void runStep(double deltaTime) {

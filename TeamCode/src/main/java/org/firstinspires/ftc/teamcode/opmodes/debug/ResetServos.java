@@ -38,14 +38,14 @@ public class ResetServos extends OpMode {
 
     @Override
     public void start() {
-        resetServo(
-            HardwareConfig.SHOOTER_HOOD_SERVO_ID,
-            GBStandardServo::new,
-            ShooterConfig.HOOD_RESET_POSITION
-        );
+//        resetServo(
+//            HardwareConfig.SHOOTER_HOOD_SERVO_ID,
+//            GBStandardServo::new,
+//            ShooterConfig.HOOD_RESET_POSITION
+//        );
 
-        resetServo(HardwareConfig.TURRET_SERVO_1_ID, AxonMini::new, TurretConfig.DEFAULT_SERVO_POS);
-        resetServo(HardwareConfig.TURRET_SERVO_2_ID, AxonMini::new, TurretConfig.DEFAULT_SERVO_POS);
+//        resetServo(HardwareConfig.TURRET_SERVO_1_ID, AxonMini::new, TurretConfig.DEFAULT_SERVO_POS);
+//        resetServo(HardwareConfig.TURRET_SERVO_2_ID, AxonMini::new, TurretConfig.DEFAULT_SERVO_POS);
     }
 
     private void resetServo(

@@ -27,6 +27,7 @@ plugins {
 def cfOut = providers.exec {
     commandLine 'sh', '-c', 'clang-format --version'
 }.standardOutput.asText.get()
+
 def cfVer = (cfOut =~ /version\s+([\d.]+)/)[0][1]
 
 spotless {
@@ -47,65 +48,102 @@ apply from: 'hardware.gradle'
 
 def hardware = project.hardware
 
-// Resolve paths during configuration.
-def templateFile = layout.projectDirectory.file(
-        "src/main/templates/main_config.xml"
+// Template directory.
+def templatesDir = layout.projectDirectory.dir(
+        "src/main/templates"
 )
 
+// Resolve template files during configuration.
+// This avoids accessing the Gradle Project object inside doLast.
+def templateFiles = fileTree(templatesDir.asFile) {
+    include '**/*.xml'
+}
+
+// Hardware configuration Java file.
 def hardwareConfigFile = layout.projectDirectory.file(
         "src/main/java/org/firstinspires/ftc/teamcode/config/HardwareConfig.java"
 )
 
-// Keep generated resources separate from AGP's generated/res.
+// Resolve Java file path during configuration.
+def hardwareConfigJava = hardwareConfigFile.asFile
+
+// Generated resources directory.
 def generatedRes = layout.buildDirectory.dir(
         "generated/hardware-res"
 )
 
-def generatedXml = layout.buildDirectory.file(
-        "generated/hardware-res/xml/main_config.xml"
-)
-
+// Generate hardware XML files and Java constants.
 def generateHardwareConfig = tasks.register("generateHardwareConfig") {
-    inputs.file(templateFile)
+
+    // Declare task inputs.
+    inputs.files(templateFiles)
     inputs.file(hardwareConfigFile)
     inputs.properties(hardware)
 
-    outputs.file(generatedXml)
+    // Declare task output.
+    outputs.dir(generatedRes)
 
     doLast {
-        // Generate XML.
-        def xml = templateFile.asFile.getText("UTF-8")
 
-        hardware.each { key, value ->
-            xml = xml.replace("\${${key}}", value.toString())
-        }
+        // Retrieve XML templates from declared task inputs.
+        // No fileTree() or Project access inside the task action.
+        def templates = inputs.files.files
+                .findAll { it.name.endsWith(".xml") }
+                .sort { it.absolutePath }
 
-        // Check for unresolved placeholders.
-        def unresolved = (xml =~ /\$\{([^}]+)\}/).collect {
-            it[1]
-        }
-
-        if (!unresolved.isEmpty()) {
+        if (templates.isEmpty()) {
             throw new GradleException(
-                    "Unresolved hardware placeholders in XML: " +
-                            unresolved.unique().join(", ")
+                    "No XML templates found in ${templatesDir.asFile}"
             )
         }
 
-        def xmlFile = generatedXml.get().asFile
-        xmlFile.parentFile.mkdirs()
-        xmlFile.text = xml
+        // Generate every XML template.
+        templates.each { template ->
 
-        // Update the existing HardwareConfig.java.
-        def javaFile = hardwareConfigFile.asFile
-        def javaText = javaFile.getText("UTF-8")
+            def xml = template.getText("UTF-8")
 
+            // Replace hardware placeholders.
+            hardware.each { key, value ->
+                xml = xml.replace("\${${key}}", value.toString())
+            }
+
+            // Check for unresolved placeholders.
+            def unresolved = (xml =~ /\$\{([^}]+)\}/).collect {
+                it[1]
+            }
+
+            if (!unresolved.isEmpty()) {
+                throw new GradleException(
+                        "Unresolved hardware placeholders in ${template.name}: " +
+                                unresolved.unique().join(", ")
+                )
+            }
+
+            // Preserve the template's relative directory structure.
+            def relativePath = templatesDir.asFile.toPath()
+                    .relativize(template.toPath())
+                    .toString()
+
+            def outputFile = new File(
+                    generatedRes.get().asFile,
+                    "xml/${relativePath}"
+            )
+
+            outputFile.parentFile.mkdirs()
+            outputFile.setText(xml, "UTF-8")
+
+            println "Generated hardware XML: ${relativePath}"
+        }
+
+        // Generate HardwareConfig.java constants.
         def constants = hardware.collect { key, value ->
             "    public static final String ${key}_ID = \"${value}\";"
         }.join("\n")
 
         def markerPattern =
                 /(?s)\/\/ BEGIN GENERATED HARDWARE CONSTANTS.*?\/\/ END GENERATED HARDWARE CONSTANTS/
+
+        def javaText = hardwareConfigJava.getText("UTF-8")
 
         if (!(javaText =~ markerPattern).find()) {
             throw new GradleException(
@@ -123,7 +161,9 @@ def generateHardwareConfig = tasks.register("generateHardwareConfig") {
                 java.util.regex.Matcher.quoteReplacement(replacement)
         )
 
-        javaFile.text = javaText
+        hardwareConfigJava.setText(javaText, "UTF-8")
+
+        println "Generated HardwareConfig.java constants."
     }
 }
 
@@ -136,7 +176,7 @@ android {
 
     sourceSets {
         main {
-            // Only include generated hardware XML resources.
+            // Include all generated hardware XML resources.
             res.srcDir(generatedRes)
         }
     }

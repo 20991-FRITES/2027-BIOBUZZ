@@ -42,7 +42,7 @@ public class ShooterCalibrationOpMode extends OpModeBase {
         super.initialize();
         shooter = new ShooterCalibrator(
             hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID),
-            new GBStandardServo(hardwareMap, HardwareConfig.SHOOTER_HOOD_SERVO_ID)
+            hardwareMap.get(GBStandardServo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID)
         );
     }
 

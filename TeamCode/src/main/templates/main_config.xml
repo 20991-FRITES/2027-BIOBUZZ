@@ -24,8 +24,8 @@
             <goBILDA5202SeriesMotor name="${SHOOTER_MOTOR}" port="3" />
 
             <gbStandard name="${SHOOTER_HOOD_SERVO}" port="0" />
-            <AxonMini name="${TURRET_SERVO_1}" port="1" />
-            <AxonMini name="${TURRET_SERVO_2}" port="2" />
+            <AxonMiniServo name="${TURRET_SERVO_1}" port="1" />
+            <AxonMiniServo name="${TURRET_SERVO_2}" port="2" />
             <gbStandard name="${INTAKE_BACK_SERVO}" port="3" />
 
             <AnalogInput name="${TURRET_SERVO_1_ENCODER}" port="0" />
