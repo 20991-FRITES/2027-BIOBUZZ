@@ -445,9 +445,9 @@ public class Movement implements RobotActuatorModule {
         private MatchContext(
             RobotPosition robotPosition, ShotCalculator shotCalculator, Team team
         ) {
-            this.robotPosition = Objects.requireNonNull(robotPosition);
-            this.shotCalculator = Objects.requireNonNull(shotCalculator);
-            this.team = Objects.requireNonNull(team);
+            this.robotPosition = Objects.<RobotPosition>requireNonNull(robotPosition);
+            this.shotCalculator = Objects.<ShotCalculator>requireNonNull(shotCalculator);
+            this.team = Objects.<Team>requireNonNull(team);
         }
     }
 }

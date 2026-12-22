@@ -24,7 +24,7 @@ public class ServoImplExEx extends ServoImplEx {
     }
 
     public void setPosition(Angle angle) {
-        Angle normalized = angle.normalize(Angle.fromDegrees(0), Angle.fromDegrees(360));
+        Angle normalized = angle.normalize(Angle.fromDegrees(0), range);
         double ratio = Math.clamp(normalized.ratio(range), 0.0, 1.0);
         super.setPosition(ratio);
     }

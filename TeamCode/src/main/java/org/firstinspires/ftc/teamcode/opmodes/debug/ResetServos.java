@@ -2,20 +2,15 @@ package org.firstinspires.ftc.teamcode.opmodes.debug;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 
-import java.util.function.BiFunction;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.config.ShooterConfig;
 import org.firstinspires.ftc.teamcode.config.TurretConfig;
-import org.firstinspires.ftc.teamcode.modules.actuator.Turret;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
 import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo;
-import org.firstinspires.ftc.teamcode.utils.servo.ServoImplExEx;
 
 @SuppressWarnings("unused")
 @TeleOp(

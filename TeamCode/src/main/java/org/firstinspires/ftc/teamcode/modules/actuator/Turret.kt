@@ -1,90 +1,76 @@
-package org.firstinspires.ftc.teamcode.modules.actuator;
+package org.firstinspires.ftc.teamcode.modules.actuator
 
-import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.Servo;
-import java.util.HashMap;
-import org.firstinspires.ftc.teamcode.config.TurretConfig;
-import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
-import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
-import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
+import com.qualcomm.robotcore.hardware.AnalogInput
+import org.firstinspires.ftc.teamcode.config.TurretConfig
+import org.firstinspires.ftc.teamcode.utils.geometry.Angle
+import org.firstinspires.ftc.teamcode.utils.servo.AxonMini
 
-public class Turret implements RobotActuatorModule {
-    private final AxonMini servo1;
-    private final AnalogInput servo1Encoder;
-    private final AxonMini servo2;
-    private final AnalogInput servo2Encoder;
+class Turret(
+    val servo1: AxonMini,
+    val servo2: AxonMini,
+    val servo1encoder: AnalogInput,
+    val servo2encoder: AnalogInput
+) : RobotActuatorModule {
+    public var targetAngle: Angle = Angle.fromDegrees(0.0)
+    private var relativeAngle: Angle = Angle.fromDegrees(0.0) // angle from 0, in [minBound, maxBound]
 
-    private Angle targetAngle = Angle.fromDegrees(0);
+    override fun apply() {
+        val maxTravel = 180.0 + TurretConfig.MAX_OVERFLOW.toDegrees()
+        val current = relativeAngle.toUnnormalizedDegrees()
 
-    public Turret(
-        AxonMini servo1, AxonMini servo2, AnalogInput servo1Encoder, AnalogInput servo2Encoder
-    ) {
-        this.servo1 = servo1;
-        this.servo2 = servo2;
-        this.servo1.setDirection(Servo.Direction.FORWARD);
-        this.servo2.setDirection(Servo.Direction.FORWARD);
-        this.servo1Encoder = servo1Encoder;
-        this.servo2Encoder = servo2Encoder;
+        // Normalize requested orientation to [0, 360)
+        val desired = targetAngle.normalize(
+            Angle.fromDegrees(0.0),
+            Angle.fromDegrees(360.0)
+        ).toDegrees()
+
+        // All possible positions (2)
+        val candidates = listOf(
+            desired,
+            desired - 360.0
+        )
+
+        // Remove unreachable positions (?)
+        val reachable = candidates.filter {
+            it >= -maxTravel && it <= maxTravel
+        }
+
+        // Move to closest
+        if (reachable.isNotEmpty()) {
+            val next = reachable.minBy {
+                kotlin.math.abs(it - current)
+            }
+
+            relativeAngle = Angle.fromDegrees(next)
+        }
+
+        goToAngleServo(relativeAngle, servo1)
+        goToAngleServo(relativeAngle, servo2)
     }
 
-    private Angle totalRange() {
-        return TurretConfig.SERVO_RANGE.multiply(TurretConfig.SERVO_TO_TURRET_RATIO);
-    }
-    private Angle amplitude() { return totalRange().divide(2); }
-
-    @Override
-    public void apply() {
-        double pos = TurretConfig.DEFAULT_SERVO_POS + targetAngle.ratio(totalRange());
-        servo1.setPosition(pos);
-        servo2.setPosition(pos);
-        TelemetryHandler.addData("Set pos", pos);
-        TelemetryHandler.addData("Turret target angle", targetAngle.toString(false));
-        TelemetryHandler.addData("Turret current angle", getTurretCurrentAngle().toString(false));
+    fun getRealAngle(): Angle {
+        return getServoPosition(servo1encoder).add(getServoPosition(servo2encoder)).divide(2.0)
     }
 
-    /// Aims towards the direction of the _normalized_ angle provided.
-    public void setTargetDir(Angle angle) {
-        Angle curr = getTurretCurrentAngle();
-        Angle delta = angle.subtract(curr).normalize();
-        Angle target = curr.add(delta); // Closest target
-        targetAngle = target.normalize(amplitude().negate(), amplitude());
+    fun getServoPosition(encoder: AnalogInput): Angle {
+        return Angle.fromDegrees(360.0)
+            .multiply((encoder.voltage / encoder.maxVoltage) - TurretConfig.DEFAULT_SERVO_POS)
+            .multiply(TurretConfig.SERVO_TO_TURRET_RATIO)
     }
 
-    public Angle getTurretCurrentAngle() {
-        Angle servo1Angle = getServoAngle(servo1Encoder);
-        Angle servo2Angle = getServoAngle(servo2Encoder);
-        /*if (servo2Angle.subtract(servo1Angle).abs().toUnnormalizedDegrees() > 5.0)
-            throw new RuntimeException(
-                "Turret servo positions do not match: servo1 at " + servo1Angle + ", servo2 at + "
-                + servo2Angle
-            );*/
-        TelemetryHandler.addData("servo1Angle", servo1Angle);
-        TelemetryHandler.addData("servo2Angle", servo2Angle);
-        return servo1Angle.add(servo2Angle).divide(2.0);
+    fun goToAngleServo(a: Angle, servo: AxonMini) {
+        servo.setPosition(a.divide(TurretConfig.SERVO_TO_TURRET_RATIO))
     }
 
-    private Angle getServoAngle(AnalogInput encoder) {
-        double pos = encoder.getVoltage() / encoder.getMaxVoltage();
-        return Angle.fromDegrees(360)
-            .multiply(pos + TurretConfig.DEFAULT_SERVO_POS)
-            .multiply(TurretConfig.SERVO_TO_TURRET_RATIO);
-    }
-
-    public void powerOffServos() {
+    fun powerOffServos() {
         servo1.setPwmDisable();
         servo2.setPwmDisable();
     }
 
-    public void powerOnServos() {
-        servo1.setPwmEnable();
-        servo2.setPwmEnable();
-    }
-
-    @Override
-    public HashMap<String, Object> getCurrentState() {
-        HashMap<String, Object> state = new HashMap<>();
-        state.put("Turret target angle", targetAngle.toString(false));
-        state.put("Turret current angle", getTurretCurrentAngle().toString(false));
-        return state;
+    override fun getCurrentState(): HashMap<String?, in Any> {
+        val state = HashMap<String?, Any?>()
+        state["Turret target angle"] = targetAngle.toString(false)
+        state["Turret current angle"] = getRealAngle().toString(false)
+        return state
     }
 }
