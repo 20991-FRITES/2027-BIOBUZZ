@@ -1,114 +1,81 @@
-package org.firstinspires.ftc.teamcode.modules.actuator;
+package org.firstinspires.ftc.teamcode.modules.actuator
 
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.BACK_LEFT_COEFF;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.BACK_LEFT_DIRECTION;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.BACK_RIGHT_COEFF;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.BACK_RIGHT_DIRECTION;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.FRONT_LEFT_COEFF;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.FRONT_LEFT_DIRECTION;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.FRONT_RIGHT_COEFF;
-import static org.firstinspires.ftc.teamcode.config.MovementConfig.FRONT_RIGHT_DIRECTION;
+import com.qualcomm.robotcore.hardware.DcMotor
+import org.firstinspires.ftc.teamcode.config.MovementConfig
+import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.sign
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import java.util.HashMap;
-import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
+class MecanumDrive(
+    val frontLeft: DcMotor,
+    val frontRight: DcMotor,
+    val backLeft: DcMotor,
+    val backRight: DcMotor,
+) : RobotActuatorModule {
+    val motorList = listOf(frontLeft, frontRight, backLeft, backRight)
 
-public class MecanumDrive implements RobotActuatorModule {
-    private final DcMotor frontLeftDrive;
-    private final DcMotor frontRightDrive;
-    private final DcMotor backLeftDrive;
-    private final DcMotor backRightDrive;
+    init {
+        frontLeft.direction = MovementConfig.FRONT_LEFT_DIRECTION
+        frontRight.direction = MovementConfig.FRONT_RIGHT_DIRECTION
+        backLeft.direction = MovementConfig.BACK_LEFT_DIRECTION
+        backRight.direction = MovementConfig.BACK_RIGHT_DIRECTION
 
-    private double frontLeftPower = 0;
-    private double frontRightPower = 0;
-    private double backLeftPower = 0;
-    private double backRightPower = 0;
-
-    public MecanumDrive(DcMotor FL, DcMotor FR, DcMotor BL, DcMotor BR) {
-        this.frontLeftDrive = FL;
-        this.frontRightDrive = FR;
-        this.backLeftDrive = BL;
-        this.backRightDrive = BR;
-
-        frontLeftDrive.setDirection(FRONT_LEFT_DIRECTION);
-        frontRightDrive.setDirection(FRONT_RIGHT_DIRECTION);
-        backLeftDrive.setDirection(BACK_LEFT_DIRECTION);
-        backRightDrive.setDirection(BACK_RIGHT_DIRECTION);
-
-        frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-    }
-
-    public static double smooth(double input) {
-        if (Math.abs(input) < 0.001) {
-            return 0;
-        } else if (Math.abs(input) < 0.7) {
-            return 0.83 * input + 0.02;
-        } else if (Math.abs(input) >= 0.7 && Math.abs(input) < 0.9) {
-            return 2 * input - 0.8;
-        } else if (Math.abs(input) >= 0.9) {
-            return Math.signum(input); // full speed
+        motorList.forEach {
+            it.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
         }
-        return 0;
     }
 
-    public void move(double forward, double strafe, double turnSpeed) {
-        double denominator =
-            Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turnSpeed), 1);
+    fun move(forward: Double, strafe: Double, turnSpeed: Double) {
+        val denominator = max(abs(forward) + abs(strafe) + abs(turnSpeed), 1.0)
 
-        frontLeftPower += (forward - strafe - turnSpeed) / denominator;
-        frontRightPower += (forward + strafe + turnSpeed) / denominator;
-        backLeftPower += (forward + strafe - turnSpeed) / denominator;
-        backRightPower += (forward - strafe + turnSpeed) / denominator;
+        frontLeft.power += (forward - strafe - turnSpeed) / denominator
+        frontRight.power += (forward + strafe + turnSpeed) / denominator
+        backLeft.power += (forward + strafe - turnSpeed) / denominator
+        backRight.power += (forward - strafe + turnSpeed) / denominator
 
-        frontLeftPower *= FRONT_LEFT_COEFF;
-        frontRightPower *= FRONT_RIGHT_COEFF;
-        backLeftPower *= BACK_LEFT_COEFF;
-        backRightPower *= BACK_RIGHT_COEFF;
+        frontLeft.power *= MovementConfig.FRONT_LEFT_COEFF
+        frontRight.power *= MovementConfig.FRONT_RIGHT_COEFF
+        backLeft.power *= MovementConfig.BACK_LEFT_COEFF
+        backRight.power *= MovementConfig.BACK_RIGHT_COEFF
     }
 
     /// Applies the computed motor powers to the motors, then resets them.
-    public void apply() {
-        frontLeftDrive.setPower(Math.clamp(frontLeftPower, -1.0, 1.0));
-        frontRightDrive.setPower(Math.clamp(frontRightPower, -1.0, 1.0));
-        backLeftDrive.setPower(Math.clamp(backLeftPower, -1.0, 1.0));
-        backRightDrive.setPower(Math.clamp(backRightPower, -1.0, 1.0));
+    override fun apply() {
+        motorList.forEach {
+            it.power = it.power.coerceIn(-1.0, 1.0)
+        }
 
-        TelemetryHandler.addLine("--- MECANUM DRIVE ---");
-        TelemetryHandler.addData("Front Left", frontLeftDrive.getPower());
-        TelemetryHandler.addData("Front Right", frontRightDrive.getPower());
-        TelemetryHandler.addData("Back Left", backLeftDrive.getPower());
-        TelemetryHandler.addData("Back Right", backRightDrive.getPower());
+        TelemetryHandler.addLine("--- MECANUM DRIVE ---")
+        TelemetryHandler.addData("Front Left", frontLeft.power)
+        TelemetryHandler.addData("Front Right", frontRight.power)
+        TelemetryHandler.addData("Back Left", backLeft.power)
+        TelemetryHandler.addData("Back Right", backRight.power)
 
-        reset();
+        reset()
     }
 
-    public boolean isMoving() {
-        return Math.max(
-                   Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
-                   Math.max(Math.abs(backLeftPower), Math.abs(backRightPower))
-               )
-            > 0.02;
+    fun isMoving(): Boolean {
+        return max(
+            max(abs(frontLeft.power), abs(frontRight.power)),
+            max(abs(backLeft.power), abs(backRight.power))
+        ) > 0.02
     }
 
-    private void reset() {
-        frontLeftPower = 0;
-        frontRightPower = 0;
-        backLeftPower = 0;
-        backRightPower = 0;
+    private fun reset() {
+        motorList.forEach {
+            it.power = 0.0
+        }
     }
 
-    @Override
-    public HashMap<String, Object> getCurrentState() {
-        return new HashMap<String, Object>() {
-            {
-                put("frontLeftPower", frontLeftPower);
-                put("frontRightPower", frontRightPower);
-                put("backLeftPower", backLeftPower);
-                put("backRightPower", backRightPower);
+    override fun getCurrentState(): HashMap<String?, Any?> {
+        return object : HashMap<String?, Any?>() {
+            init {
+                put("frontLeftPower", frontLeft.power)
+                put("frontRightPower", frontRight.power)
+                put("backLeftPower", backLeft.power)
+                put("backRightPower", backRight.power)
             }
-        };
+        }
     }
 }

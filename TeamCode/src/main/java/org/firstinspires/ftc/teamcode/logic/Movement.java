@@ -207,7 +207,7 @@ public class Movement implements RobotActuatorModule {
             turnTowardsHeading(shotHandler().getShotAngle());
             lockTowardGoal = true; // Should not get overridden
         } else {
-            turn = MecanumDrive.smooth(turn);
+            turn = smooth(turn);
             turn(turn);
         }
     }
@@ -316,12 +316,25 @@ public class Movement implements RobotActuatorModule {
 
     private Translation getTranslationVelocity(Gamepad gamepad, boolean slow) {
         double forward = -gamepad.left_stick_y * speedMultiplier(slow);
-        forward = MecanumDrive.smooth(forward);
+        forward = smooth(forward);
 
         double strafe = -gamepad.left_stick_x * speedMultiplier(slow);
-        strafe = MecanumDrive.smooth(strafe);
+        strafe = smooth(strafe);
 
         return new Translation(forward, strafe);
+    }
+
+    public static double smooth(double input) {
+        if (Math.abs(input) < 0.001) {
+            return 0;
+        } else if (Math.abs(input) < 0.7) {
+            return 0.83 * input + 0.02;
+        } else if (Math.abs(input) >= 0.7 && Math.abs(input) < 0.9) {
+            return 2 * input - 0.8;
+        } else if (Math.abs(input) >= 0.9) {
+            return Math.signum(input); // full speed
+        }
+        return 0;
     }
 
     /// Get movement speed multiplier

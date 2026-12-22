@@ -22,18 +22,16 @@ class Intake(val motor1: DcMotor, val motor2: DcMotor) : RobotActuatorModule {
     }
 
     fun on() {
-        state = RobotActuatorModule.MotorState.OFF;
+        state = RobotActuatorModule.MotorState.ON;
     }
 
     fun off() {
-        state = RobotActuatorModule.MotorState.ON;
+        state = RobotActuatorModule.MotorState.OFF;
     }
 
     fun reverse() {
         state = RobotActuatorModule.MotorState.REVERSED;
     }
-
-
 
     override fun getCurrentState(): HashMap<String?, in Any> {
         val state = java.util.HashMap<String?, Any?>()
