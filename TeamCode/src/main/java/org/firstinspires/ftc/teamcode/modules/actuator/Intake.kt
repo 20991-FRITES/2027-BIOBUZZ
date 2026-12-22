@@ -1,68 +1,43 @@
-package org.firstinspires.ftc.teamcode.modules.actuator;
+package org.firstinspires.ftc.teamcode.modules.actuator
 
-import static org.firstinspires.ftc.teamcode.config.IntakeConfig.INTAKE_MOVING_SPEED;
+import com.qualcomm.robotcore.hardware.DcMotor
+import org.firstinspires.ftc.teamcode.config.IntakeConfig
+import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import java.util.HashMap;
-import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
-
-public class Intake implements RobotActuatorModule {
-    private final DcMotor motor1;
-    private final DcMotor motor2;
-    private MotorState state = MotorState.OFF;
-
-    public Intake(DcMotor motor1, DcMotor motor2) {
-        this.motor1 = motor1;
-        this.motor2 = motor2;
-    }
-
-    @Override
-    public void apply() {
-        double motorTargetPower = 0;
-        if (state.isOn()) {
-            motorTargetPower = INTAKE_MOVING_SPEED;
-        } else if (state.isReversed()) {
-            motorTargetPower = -INTAKE_MOVING_SPEED;
+class Intake(val motor1: DcMotor, val motor2: DcMotor) : RobotActuatorModule {
+    var state = RobotActuatorModule.MotorState.OFF;
+    override fun apply() {
+        var motorTargetPower = 0.0
+        if (state.isOn) {
+            motorTargetPower = IntakeConfig.INTAKE_MOVING_SPEED
+        } else if (state.isReversed) {
+            motorTargetPower = -IntakeConfig.INTAKE_MOVING_SPEED
         }
 
-        TelemetryHandler.addData("Intake Motor Power", motorTargetPower);
-        motor1.setPower(motorTargetPower);
-        motor2.setPower(motorTargetPower);
+        TelemetryHandler.addData("Intake Motor Power", motorTargetPower)
+        motor1.power = motorTargetPower
+        motor2.power = motorTargetPower
 
-        off();
+        off()
     }
 
-    /// Turn intake motor off.
-    public void off() { state = MotorState.OFF; }
-
-    /// Turn intake motor on.
-    public void on() { state = MotorState.ON; }
-
-    /// Clears the intake by running it in reverse.
-    public void reverse() { state = MotorState.REVERSED; }
-
-    /// Toggle intake motor on/off.
-    public void toggle() {
-        if (state.isOn())
-            off();
-        else if (state.isOff())
-            on();
-        else
-            throw new RuntimeException("Tried toggling an invalid motor state: " + state);
+    fun on() {
+        state = RobotActuatorModule.MotorState.OFF;
     }
 
-    /// Set intake motor state.
-    public void set(boolean isRunning) {
-        if (isRunning)
-            on();
-        else
-            off();
+    fun off() {
+        state = RobotActuatorModule.MotorState.ON;
     }
 
-    @Override
-    public HashMap<String, Object> getCurrentState() {
-        HashMap<String, Object> state = new HashMap<>();
-        state.put("Intake State", this.state);
-        return state;
+    fun reverse() {
+        state = RobotActuatorModule.MotorState.REVERSED;
+    }
+
+
+
+    override fun getCurrentState(): HashMap<String?, in Any> {
+        val state = java.util.HashMap<String?, Any?>()
+        state["Intake State"] = this.state
+        return state
     }
 }
