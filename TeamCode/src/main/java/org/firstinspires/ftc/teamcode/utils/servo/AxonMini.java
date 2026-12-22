@@ -11,13 +11,13 @@ import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
     flavor = ServoFlavor.CUSTOM, usPulseLower = 500, usPulseUpper = 2500, xmlTag = "AxonMini"
 )
 @DeviceProperties(name = "Axon MINI Servo MK2", xmlTag = "AxonMiniServo", defaultDevice = false)
-public class AxonMini extends ServoImplExEx {
+public class AxonMini extends ServoBase {
     public AxonMini(ServoControllerEx controller, int portNumber) {
         super(
             controller,
             portNumber,
             ServoConfigurationType.getStandardServoType(),
-            PwmRangeEx.fullRange,
+            PwmRanges.fullRange,
             Angle.fromDegrees(350)
         );
     }

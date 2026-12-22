@@ -70,7 +70,7 @@ public class TurretAlignmentOpMode extends LinearOpMode {
 
         turret = new Turret(turret1, turret2, turretEncoder1, turretEncoder2);
 
-        telemetry.addLine("Caution: Running start will move the turret.");
+        TelemetryHandler.addLine("Caution: Running start will move the turret.");
         TelemetryHandler.update();
     }
 
@@ -94,7 +94,7 @@ public class TurretAlignmentOpMode extends LinearOpMode {
     }
 
     private void firstStep() {
-        telemetry.addLine("Homing turret...");
+        TelemetryHandler.addLine("Homing turret...");
         TelemetryHandler.update();
         turret.setTargetAngle(homeAngle);
         turret.apply();
@@ -104,16 +104,16 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         turret.powerOffServos();
 
         startEncoderAngle = getPreciseTurretPosition(25);
-        telemetry.clear();
+        TelemetryHandler.clear();
         TelemetryHandler.update();
     }
 
     private void runStep(double deltaTime) {
         gamepadController.update();
 
-        telemetry.addLine("Please move the turret by hand to the aligned home position.");
-        telemetry.addLine("Press X when done");
-        telemetry.addLine("====================");
+        TelemetryHandler.addLine("Please move the turret by hand to the aligned home position.");
+        TelemetryHandler.addLine("Press X when done");
+        TelemetryHandler.addLine("====================");
 
         if (!alignmentConfirmed) {
             turretOffset = turret.getRealAngle().subtract(startEncoderAngle);
@@ -125,8 +125,8 @@ public class TurretAlignmentOpMode extends LinearOpMode {
             }
         }
 
-        telemetry.addData("Current offset (deg)", turretOffset.toDegrees());
-        telemetry.addData("Alignment confirmed", alignmentConfirmed);
+        TelemetryHandler.addData("Current offset (deg)", turretOffset.toDegrees());
+        TelemetryHandler.addData("Alignment confirmed", alignmentConfirmed);
 
         TelemetryHandler.update();
     }

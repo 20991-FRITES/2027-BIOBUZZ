@@ -13,13 +13,13 @@ import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 @DeviceProperties(
     name = "GB 2000 Series Dual Mode Servo", xmlTag = "gbStandard", defaultDevice = false
 )
-public class GBStandardServo extends ServoImplExEx {
+public class GBStandardServo extends ServoBase {
     public GBStandardServo(ServoControllerEx servoController, int portNumber) {
         super(
             servoController,
             portNumber,
             ServoConfigurationType.getStandardServoType(),
-            PwmRangeEx.fullRange,
+            PwmRanges.fullRange,
             Angle.fromDegrees(300)
         );
     }
