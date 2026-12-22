@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.opmodes.debug;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
-
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.config.ShooterConfig;
 import org.firstinspires.ftc.teamcode.config.TurretConfig;
@@ -37,14 +36,20 @@ public class ResetServos extends OpMode {
 
     @Override
     public void start() {
-        resetServo(GBStandardServo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID, ShooterConfig.HOOD_RESET_POSITION);
-        resetServo(AxonMini.class, HardwareConfig.TURRET_SERVO_1_ID, TurretConfig.DEFAULT_SERVO_POS);
-        resetServo(AxonMini.class, HardwareConfig.TURRET_SERVO_2_ID, TurretConfig.DEFAULT_SERVO_POS);
+        resetServo(
+            GBStandardServo.class,
+            HardwareConfig.SHOOTER_HOOD_SERVO_ID,
+            ShooterConfig.HOOD_RESET_POSITION
+        );
+        resetServo(
+            AxonMini.class, HardwareConfig.TURRET_SERVO_1_ID, TurretConfig.DEFAULT_SERVO_POS
+        );
+        resetServo(
+            AxonMini.class, HardwareConfig.TURRET_SERVO_2_ID, TurretConfig.DEFAULT_SERVO_POS
+        );
     }
 
-    private void resetServo(
-        Class<? extends Servo> c, String id, double pos
-    ) {
+    private void resetServo(Class<? extends Servo> c, String id, double pos) {
         try {
             hardwareMap.get(c, id).setPosition(pos);
         } catch (IllegalArgumentException e) {

@@ -70,12 +70,7 @@ public class TurretOpMode extends LinearOpMode {
         turret = new Turret(turret1, turret2, turretEncoder1, turretEncoder2);
     }
 
-
-    private void drawTurret(
-            TelemetryPacket packet,
-            double actualAngle,
-            double targetAngle
-    ) {
+    private void drawTurret(TelemetryPacket packet, double actualAngle, double targetAngle) {
         var overlay = packet.fieldOverlay();
 
         double radius = 20;
@@ -96,30 +91,27 @@ public class TurretOpMode extends LinearOpMode {
         // Turret housing
         // =========================
 
-        overlay
-                .setFill("#333333")
-                .setStroke("white")
-                .setStrokeWidth(1)
-                .fillCircle(0, 0, radius)
-                .strokeCircle(0, 0, radius);
+        overlay.setFill("#333333")
+            .setStroke("white")
+            .setStrokeWidth(1)
+            .fillCircle(0, 0, radius)
+            .strokeCircle(0, 0, radius);
 
         // Inner rotating turret
-        overlay
-                .setFill("#555555")
-                .setStroke("#AAAAAA")
-                .setStrokeWidth(1)
-                .fillCircle(0, 0, turretRadius)
-                .strokeCircle(0, 0, turretRadius);
+        overlay.setFill("#555555")
+            .setStroke("#AAAAAA")
+            .setStrokeWidth(1)
+            .fillCircle(0, 0, turretRadius)
+            .strokeCircle(0, 0, turretRadius);
 
         // =========================
         // Reference axes
         // =========================
 
-        overlay
-                .setStroke("#777777")
-                .setStrokeWidth(1)
-                .strokeLine(0, -labelRadius, 0, labelRadius)
-                .strokeLine(-labelRadius, 0, labelRadius, 0);
+        overlay.setStroke("#777777")
+            .setStrokeWidth(1)
+            .strokeLine(0, -labelRadius, 0, labelRadius)
+            .strokeLine(-labelRadius, 0, labelRadius, 0);
 
         // =========================
         // Degree graduations
@@ -142,10 +134,9 @@ public class TurretOpMode extends LinearOpMode {
             double x2 = outer * Math.sin(rad);
             double y2 = outer * Math.cos(rad);
 
-            overlay
-                    .setStroke("#AAAAAA")
-                    .setStrokeWidth((int) (angle % 90 == 0 ? 1.5 : 0.75))
-                    .strokeLine(x1, y1, x2, y2);
+            overlay.setStroke("#AAAAAA")
+                .setStrokeWidth((int) (angle % 90 == 0 ? 1.5 : 0.75))
+                .strokeLine(x1, y1, x2, y2);
 
             // Labels
             double labelX = labelRadius * Math.sin(rad);
@@ -153,16 +144,7 @@ public class TurretOpMode extends LinearOpMode {
 
             String label = angle + "°";
 
-            overlay
-                    .setFill("white")
-                    .fillText(
-                            label,
-                            labelX - 5,
-                            labelY + 3,
-                            "9px Arial",
-                            0,
-                            false
-                    );
+            overlay.setFill("white").fillText(label, labelX - 5, labelY + 3, "9px Arial", 0, false);
         }
 
         // =========================
@@ -174,15 +156,10 @@ public class TurretOpMode extends LinearOpMode {
         double actualX = indicatorLength * Math.sin(actualRad);
         double actualY = indicatorLength * Math.cos(actualRad);
 
-        overlay
-                .setStroke("#00FF00")
-                .setStrokeWidth(3)
-                .strokeLine(0, 0, actualX, actualY);
+        overlay.setStroke("#00FF00").setStrokeWidth(3).strokeLine(0, 0, actualX, actualY);
 
         // Actual endpoint
-        overlay
-                .setFill("#00FF00")
-                .fillCircle(actualX, actualY, 1.5);
+        overlay.setFill("#00FF00").fillCircle(actualX, actualY, 1.5);
 
         // =========================
         // Target orientation
@@ -193,62 +170,33 @@ public class TurretOpMode extends LinearOpMode {
         double targetX = indicatorLength * Math.sin(targetRad);
         double targetY = indicatorLength * Math.cos(targetRad);
 
-        overlay
-                .setStroke("#FF3333")
-                .setStrokeWidth(3)
-                .strokeLine(0, 0, targetX, targetY);
+        overlay.setStroke("#FF3333").setStrokeWidth(3).strokeLine(0, 0, targetX, targetY);
 
         // Target endpoint
-        overlay
-                .setFill("#FF3333")
-                .fillCircle(targetX, targetY, 1.5);
+        overlay.setFill("#FF3333").fillCircle(targetX, targetY, 1.5);
 
         // =========================
         // Center pivot
         // =========================
 
-        overlay
-                .setFill("white")
-                .fillCircle(0, 0, 2);
+        overlay.setFill("white").fillCircle(0, 0, 2);
 
         // =========================
         // Numerical information
         // =========================
 
-        overlay
-                .setFill("#00FF00")
-                .fillText(
-                        String.format("ACT: %.1f°", actualAngle),
-                        -radius,
-                        -radius - 12,
-                        "10px Arial",
-                        0,
-                        false
-                );
+        overlay.setFill("#00FF00").fillText(
+            String.format("ACT: %.1f°", actualAngle), -radius, -radius - 12, "10px Arial", 0, false
+        );
 
-        overlay
-                .setFill("#FF3333")
-                .fillText(
-                        String.format("TGT: %.1f°", targetAngle),
-                        -radius,
-                        radius + 24,
-                        "10px Arial",
-                        0,
-                        false
-                );
+        overlay.setFill("#FF3333").fillText(
+            String.format("TGT: %.1f°", targetAngle), -radius, radius + 24, "10px Arial", 0, false
+        );
 
-        overlay
-                .setFill("#FFFF00")
-                .fillText(
-                        String.format("ERR: %.1f°", error),
-                        -radius,
-                        radius + 36,
-                        "10px Arial",
-                        0,
-                        false
-                );
+        overlay.setFill("#FFFF00").fillText(
+            String.format("ERR: %.1f°", error), -radius, radius + 36, "10px Arial", 0, false
+        );
     }
-
 
     private void runStep(double deltaTime) {
         gamepadController.update();
@@ -262,11 +210,7 @@ public class TurretOpMode extends LinearOpMode {
 
         TelemetryPacket packet = new TelemetryPacket(false);
 
-        drawTurret(
-                packet,
-                turret.getRealAngle().toDegrees(),
-                turretAngle.toDegrees()
-        );
+        drawTurret(packet, turret.getRealAngle().toDegrees(), turretAngle.toDegrees());
 
         FtcDashboard.getInstance().sendTelemetryPacket(packet);
 

@@ -5,20 +5,14 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.AnalogInputController;
 import com.qualcomm.robotcore.hardware.configuration.annotations.AnalogSensorType;
 import com.qualcomm.robotcore.hardware.configuration.annotations.DeviceProperties;
-
+import java.util.concurrent.ThreadLocalRandom;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 @AnalogSensorType
-@DeviceProperties(
-        name = "Analog Axon Input Mock",
-        xmlTag = "AnalogAxonInputMock"
-)
+@DeviceProperties(name = "Analog Axon Input Mock", xmlTag = "AnalogAxonInputMock")
 public class AnalogAxonInputMock extends AnalogInput {
-
     // ============================================================
     // Mechanical specifications
     // ============================================================
@@ -57,19 +51,13 @@ public class AnalogAxonInputMock extends AnalogInput {
     // Manufacturer specifications
     // ============================================================
 
-    private static final double[] VOLTAGES = {
-            4.8, 6.0, 7.4, 8.4
-    };
+    private static final double[] VOLTAGES = {4.8, 6.0, 7.4, 8.4};
 
     // Seconds per 60 degrees
-    private static final double[] SPEED_TIMES = {
-            0.11, 0.09, 0.08, 0.07
-    };
+    private static final double[] SPEED_TIMES = {0.11, 0.09, 0.08, 0.07};
 
     // Stall torque in kg.cm
-    private static final double[] STALL_TORQUES = {
-            20.0, 25.0, 30.0, 33.0
-    };
+    private static final double[] STALL_TORQUES = {20.0, 25.0, 30.0, 33.0};
 
     // ============================================================
     // Simulation configuration
@@ -101,10 +89,7 @@ public class AnalogAxonInputMock extends AnalogInput {
     // Constructor
     // ============================================================
 
-    public AnalogAxonInputMock(
-            AnalogInputController controller,
-            int channel
-    ) {
+    public AnalogAxonInputMock(AnalogInputController controller, int channel) {
         super(controller, channel);
     }
 
@@ -118,7 +103,6 @@ public class AnalogAxonInputMock extends AnalogInput {
      * @param voltage voltage between 4.8V and 8.4V
      */
     public synchronized void setSupplyVoltage(double voltage) {
-
         supplyVoltage = clamp(voltage, 4.8, 8.4);
     }
 
@@ -127,10 +111,7 @@ public class AnalogAxonInputMock extends AnalogInput {
      *
      * @param torque load torque in kg.cm
      */
-    public synchronized void setLoadTorque(double torque) {
-
-        loadTorque = Math.max(0.0, torque);
-    }
+    public synchronized void setLoadTorque(double torque) { loadTorque = Math.max(0.0, torque); }
 
     // ============================================================
     // Position control
@@ -142,19 +123,12 @@ public class AnalogAxonInputMock extends AnalogInput {
      * @param position normalized position from 0.0 to 1.0
      */
     public synchronized void setAxonPosition(double position) {
-
         updatePhysics();
 
-        double requested = clamp(
-                position,
-                MIN_POSITION,
-                MAX_POSITION
-        );
+        double requested = clamp(position, MIN_POSITION, MAX_POSITION);
 
         // Convert deadband from microseconds to normalized position.
-        double deadbandPosition =
-                DEAD_BAND_US * DEGREES_PER_US
-                        / MAX_ROTATION_DEGREES;
+        double deadbandPosition = DEAD_BAND_US * DEGREES_PER_US / MAX_ROTATION_DEGREES;
 
         // Ignore small changes within the deadband.
         if (Math.abs(requested - this.position) > deadbandPosition) {
@@ -170,11 +144,9 @@ public class AnalogAxonInputMock extends AnalogInput {
      * +175 degrees = maximum
      */
     public synchronized void setAxonPosition(Angle angle) {
-
         double degrees = angle.get(AngleUnit.DEGREES);
 
-        double normalized =
-                0.5 + degrees / MAX_ROTATION_DEGREES;
+        double normalized = 0.5 + degrees / MAX_ROTATION_DEGREES;
 
         setAxonPosition(normalized);
     }
@@ -193,7 +165,6 @@ public class AnalogAxonInputMock extends AnalogInput {
      * Encoder measurements never modify this value.
      */
     private void updatePhysics() {
-
         long now = System.nanoTime();
 
         double dt = (now - lastUpdateTime) / 1_000_000_000.0;
@@ -217,24 +188,14 @@ public class AnalogAxonInputMock extends AnalogInput {
         // Calculate available acceleration
         // --------------------------------------------------------
 
-        double stallTorque = interpolate(
-                VOLTAGES,
-                STALL_TORQUES,
-                supplyVoltage
-        );
+        double stallTorque = interpolate(VOLTAGES, STALL_TORQUES, supplyVoltage);
 
         // Remaining torque after external load.
-        double torqueFactor = clamp(
-                1.0 - loadTorque / stallTorque,
-                0.0,
-                1.0
-        );
+        double torqueFactor = clamp(1.0 - loadTorque / stallTorque, 0.0, 1.0);
 
-        double maxAcceleration =
-                BASE_ACCELERATION * torqueFactor;
+        double maxAcceleration = BASE_ACCELERATION * torqueFactor;
 
         if (maxAcceleration <= 0.001) {
-
             velocity = 0.0;
             return;
         }
@@ -243,35 +204,25 @@ public class AnalogAxonInputMock extends AnalogInput {
         // Calculate target distance
         // --------------------------------------------------------
 
-        double error =
-                (targetPosition - position)
-                        * MAX_ROTATION_DEGREES;
+        double error = (targetPosition - position) * MAX_ROTATION_DEGREES;
 
         // --------------------------------------------------------
         // Calculate braking velocity
         // --------------------------------------------------------
 
         // v² = 2ad
-        double stoppingVelocity = Math.sqrt(
-                2.0 * maxAcceleration * Math.abs(error)
-        );
+        double stoppingVelocity = Math.sqrt(2.0 * maxAcceleration * Math.abs(error));
 
-        double desiredVelocity =
-                Math.signum(error)
-                        * Math.min(maxSpeed, stoppingVelocity);
+        double desiredVelocity = Math.signum(error) * Math.min(maxSpeed, stoppingVelocity);
 
         // --------------------------------------------------------
         // Apply acceleration limits
         // --------------------------------------------------------
 
-        double maxVelocityChange =
-                maxAcceleration * dt;
+        double maxVelocityChange = maxAcceleration * dt;
 
-        double velocityChange = clamp(
-                desiredVelocity - velocity,
-                -maxVelocityChange,
-                maxVelocityChange
-        );
+        double velocityChange =
+            clamp(desiredVelocity - velocity, -maxVelocityChange, maxVelocityChange);
 
         velocity += velocityChange;
 
@@ -281,13 +232,10 @@ public class AnalogAxonInputMock extends AnalogInput {
 
         double previousPosition = position;
 
-        position +=
-                velocity * dt / MAX_ROTATION_DEGREES;
+        position += velocity * dt / MAX_ROTATION_DEGREES;
 
         // Prevent target overshoot.
-        if ((targetPosition - previousPosition)
-                * (targetPosition - position) <= 0.0) {
-
+        if ((targetPosition - previousPosition) * (targetPosition - position) <= 0.0) {
             position = targetPosition;
             velocity = 0.0;
         }
@@ -297,13 +245,11 @@ public class AnalogAxonInputMock extends AnalogInput {
         // --------------------------------------------------------
 
         if (position <= MIN_POSITION) {
-
             position = MIN_POSITION;
             velocity = Math.max(0.0, velocity);
         }
 
         if (position >= MAX_POSITION) {
-
             position = MAX_POSITION;
             velocity = Math.min(0.0, velocity);
         }
@@ -318,25 +264,12 @@ public class AnalogAxonInputMock extends AnalogInput {
      * and external mechanical load.
      */
     private double getMaxSpeedDegreesPerSecond() {
+        double speedTime = interpolate(VOLTAGES, SPEED_TIMES, supplyVoltage);
 
-        double speedTime = interpolate(
-                VOLTAGES,
-                SPEED_TIMES,
-                supplyVoltage
-        );
-
-        double stallTorque = interpolate(
-                VOLTAGES,
-                STALL_TORQUES,
-                supplyVoltage
-        );
+        double stallTorque = interpolate(VOLTAGES, STALL_TORQUES, supplyVoltage);
 
         // Simplified linear torque-speed relationship.
-        double loadRatio = clamp(
-                loadTorque / stallTorque,
-                0.0,
-                1.0
-        );
+        double loadRatio = clamp(loadTorque / stallTorque, 0.0, 1.0);
 
         double noLoadSpeed = 60.0 / speedTime;
 
@@ -346,12 +279,7 @@ public class AnalogAxonInputMock extends AnalogInput {
     /**
      * Linear interpolation between manufacturer specifications.
      */
-    private static double interpolate(
-            double[] x,
-            double[] y,
-            double value
-    ) {
-
+    private static double interpolate(double[] x, double[] y, double value) {
         if (value <= x[0]) {
             return y[0];
         }
@@ -361,11 +289,8 @@ public class AnalogAxonInputMock extends AnalogInput {
         }
 
         for (int i = 0; i < x.length - 1; i++) {
-
             if (value >= x[i] && value <= x[i + 1]) {
-
-                double t =
-                        (value - x[i]) / (x[i + 1] - x[i]);
+                double t = (value - x[i]) / (x[i + 1] - x[i]);
 
                 return y[i] + t * (y[i + 1] - y[i]);
             }
@@ -386,78 +311,44 @@ public class AnalogAxonInputMock extends AnalogInput {
      */
     @Override
     public synchronized double getVoltage() {
-
         updatePhysics();
 
         // Convert absolute shaft position to voltage.
-        double voltage =
-                position * (MAX_VOLTAGE - MIN_VOLTAGE)
-                        + MIN_VOLTAGE;
+        double voltage = position * (MAX_VOLTAGE - MIN_VOLTAGE) + MIN_VOLTAGE;
 
         // --------------------------------------------------------
         // Encoder quantization
         // --------------------------------------------------------
 
-        double voltageStep =
-                (MAX_VOLTAGE - MIN_VOLTAGE)
-                        / (ENCODER_RESOLUTION - 1);
+        double voltageStep = (MAX_VOLTAGE - MIN_VOLTAGE) / (ENCODER_RESOLUTION - 1);
 
-        voltage = Math.round(voltage / voltageStep)
-                * voltageStep;
+        voltage = Math.round(voltage / voltageStep) * voltageStep;
 
         // --------------------------------------------------------
         // Electrical measurement noise
         // --------------------------------------------------------
 
-        voltage += ThreadLocalRandom.current().nextDouble(
-                -NOISE_AMPLITUDE,
-                NOISE_AMPLITUDE
-        );
+        voltage += ThreadLocalRandom.current().nextDouble(-NOISE_AMPLITUDE, NOISE_AMPLITUDE);
 
-        voltage = clamp(
-                voltage,
-                MIN_VOLTAGE,
-                MAX_VOLTAGE
-        );
+        voltage = clamp(voltage, MIN_VOLTAGE, MAX_VOLTAGE);
 
         // --------------------------------------------------------
         // Telemetry
         // --------------------------------------------------------
 
-        TelemetryHandler.addData(
-                "Axon Position",
-                position
-        );
+        TelemetryHandler.addData("Axon Position", position);
 
-        TelemetryHandler.addData(
-                "Axon Target",
-                targetPosition
-        );
+        TelemetryHandler.addData("Axon Target", targetPosition);
 
-        TelemetryHandler.addData(
-                "Axon Velocity (deg/s)",
-                velocity
-        );
+        TelemetryHandler.addData("Axon Velocity (deg/s)", velocity);
 
-        TelemetryHandler.addData(
-                "Axon Max Speed (deg/s)",
-                getMaxSpeedDegreesPerSecond()
-        );
+        TelemetryHandler.addData("Axon Max Speed (deg/s)", getMaxSpeedDegreesPerSecond());
 
-        TelemetryHandler.addData(
-                "Axon Supply Voltage",
-                supplyVoltage
-        );
+        TelemetryHandler.addData("Axon Supply Voltage", supplyVoltage);
 
-        TelemetryHandler.addData(
-                "Axon Load (kg.cm)",
-                loadTorque
-        );
+        TelemetryHandler.addData("Axon Load (kg.cm)", loadTorque);
 
-        TelemetryHandler.addData(
-                "Axon Encoder Voltage",
-                voltage
-        );
+        TelemetryHandler.addData("Axon Encoder Voltage", voltage);
 
         return voltage;
     }
@@ -475,12 +366,7 @@ public class AnalogAxonInputMock extends AnalogInput {
     // Utilities
     // ============================================================
 
-    private static double clamp(
-            double value,
-            double min,
-            double max
-    ) {
-
+    private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
     }
 }
