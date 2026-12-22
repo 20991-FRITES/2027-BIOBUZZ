@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Robot type="FirstInspires-FTC">
+    <EthernetDevice
+        name="${LIMELIGHT_CAMERA}"
+        port="0"
+        ipAddress="172.29.0.1"
+        serialNumber="EthernetOverUsb:eth0:172.29.0.25" />
     <LynxUsbDevice name="Expansion Hub Portal 1" parentModuleAddress="5"
         serialNumber="changeme-serial">
         <!-- Control Hub -->

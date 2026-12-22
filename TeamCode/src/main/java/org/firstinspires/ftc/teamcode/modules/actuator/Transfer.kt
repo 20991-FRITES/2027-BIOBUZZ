@@ -1,40 +1,38 @@
-package org.firstinspires.ftc.teamcode.modules.actuator;
+package org.firstinspires.ftc.teamcode.modules.actuator
 
-import static org.firstinspires.ftc.teamcode.config.TransferConfig.MOVING_SPEED;
+import com.qualcomm.robotcore.hardware.DcMotor
+import com.qualcomm.robotcore.hardware.DcMotorSimple
+import org.firstinspires.ftc.teamcode.config.TransferConfig
+import org.firstinspires.ftc.teamcode.modules.actuator.RobotActuatorModule.MotorState
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import java.util.HashMap;
+class Transfer(private val motor: DcMotor) : RobotActuatorModule {
+    private var motorState = MotorState.OFF
 
-public class Transfer implements RobotActuatorModule {
-    private final DcMotor motor;
-    private MotorState motorState = MotorState.OFF;
-
-    public Transfer(DcMotor motor) {
-        this.motor = motor;
-        this.motor.setDirection(DcMotorSimple.Direction.FORWARD);
-        this.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    init {
+        this.motor.direction = DcMotorSimple.Direction.FORWARD
+        this.motor.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
     }
 
-    @Override
-    public void apply() {
-        double servoTargetPower = 0;
-        if (motorState.isOn())
-            servoTargetPower = MOVING_SPEED;
+    override fun apply() {
+        var servoTargetPower = 0.0
+        if (motorState.isOn) servoTargetPower = TransferConfig.MOVING_SPEED
 
-        motor.setPower(servoTargetPower);
+        motor.power = servoTargetPower
     }
 
     /// Turn transfer motor off.
-    public void off() { motorState = MotorState.OFF; }
+    fun off() {
+        motorState = MotorState.OFF
+    }
 
     /// Turn transfer motor on.
-    public void on() { motorState = MotorState.ON; }
+    fun on() {
+        motorState = MotorState.ON
+    }
 
-    @Override
-    public HashMap<String, Object> getCurrentState() {
-        HashMap<String, Object> state = new HashMap<>();
-        state.put("Transfer State", motorState);
-        return state;
+    override fun getCurrentState(): HashMap<String?, Any?> {
+        val state = HashMap<String?, Any?>()
+        state["Transfer State"] = motorState
+        return state
     }
 }
