@@ -36,11 +36,8 @@ class PIDFLControllerMotorTest {
 
     @Test
     void nearZeroTargetAndErrorReturnsZero() {
-        MotorController controller = new MotorController(
-            motor(0.4),
-            100.0,
-            new PIDFLCoefficients(0.1, 0.0, 0.0, 0.0, 0.0)
-        );
+        MotorController controller =
+            new MotorController(motor(0.4), 100.0, new PIDFLCoefficients(0.1, 0.0, 0.0, 0.0, 0.0));
 
         assertEquals(0.0, controller.get(0.5), 1e-9);
         assertEquals(0.1, controller.savedError(), 1e-9);
@@ -48,11 +45,8 @@ class PIDFLControllerMotorTest {
 
     @Test
     void normalTargetUsesVelocityErrorWithProportionalControl() {
-        MotorController controller = new MotorController(
-            motor(40.0),
-            100.0,
-            new PIDFLCoefficients(0.1, 0.0, 0.0, 0.0, 0.0)
-        );
+        MotorController controller =
+            new MotorController(motor(40.0), 100.0, new PIDFLCoefficients(0.1, 0.0, 0.0, 0.0, 0.0));
 
         assertEquals(1.0, controller.get(50.0), 1e-6);
         assertEquals(10.0, controller.savedError(), 1e-9);
@@ -61,8 +55,7 @@ class PIDFLControllerMotorTest {
     @Test
     void constructorWithoutCoefficientsAllowsCoefficientsToBeSetLater() {
         PIDFLControllerMotor controller = new PIDFLControllerMotor(motor(0.0), 100.0);
-        PIDFLCoefficients coefficients =
-            new PIDFLCoefficients(0.2, 0.1, 0.05, 0.02, 0.01);
+        PIDFLCoefficients coefficients = new PIDFLCoefficients(0.2, 0.1, 0.05, 0.02, 0.01);
 
         controller.setCoefficients(coefficients);
 
@@ -75,8 +68,6 @@ class PIDFLControllerMotorTest {
             super(motor, maxVelocity, coefficients);
         }
 
-        double savedError() {
-            return error;
-        }
+        double savedError() { return error; }
     }
 }

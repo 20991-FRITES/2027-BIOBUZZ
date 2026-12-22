@@ -19,10 +19,8 @@ class Transform2DTest {
 
     @Test
     void toStringIncludesTranslationAndUnnormalizedRotation() {
-        Transform2D transform = new Transform2D(
-            new Vector2D(DistanceUnit.METER, 1.0, 2.0),
-            Angle.fromDegrees(450.0)
-        );
+        Transform2D transform =
+            new Transform2D(new Vector2D(DistanceUnit.METER, 1.0, 2.0), Angle.fromDegrees(450.0));
 
         assertEquals(
             "(Transform2D) translation=(Vector2D) x=1.000 m, y=2.000 m, rotation=450.00 DEGREES",

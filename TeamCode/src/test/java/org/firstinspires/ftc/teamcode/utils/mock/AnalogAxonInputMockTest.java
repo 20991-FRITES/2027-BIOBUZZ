@@ -39,20 +39,16 @@ class AnalogAxonInputMockTest {
 
     private static double invokeClamp(double value, double min, double max) throws Exception {
         Method method =
-            AnalogAxonInputMock.class.getDeclaredMethod("clamp", double.class, double.class,
-                double.class);
+            AnalogAxonInputMock
+                .class.getDeclaredMethod("clamp", double.class, double.class, double.class);
         method.setAccessible(true);
         return (double) method.invoke(null, value, min, max);
     }
 
-    private static double invokeInterpolate(
-        double[] x,
-        double[] y,
-        double value
-    ) throws Exception {
-        Method method = AnalogAxonInputMock.class.getDeclaredMethod(
-            "interpolate", double[].class, double[].class, double.class
-        );
+    private static double invokeInterpolate(double[] x, double[] y, double value) throws Exception {
+        Method method =
+            AnalogAxonInputMock.class
+                .getDeclaredMethod("interpolate", double[].class, double[].class, double.class);
         method.setAccessible(true);
         return (double) method.invoke(null, x, y, value);
     }

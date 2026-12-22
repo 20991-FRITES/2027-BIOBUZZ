@@ -11,25 +11,15 @@ class PIDFLControllerTest {
     private static final double EPSILON = 1e-6;
 
     private static class TestController extends PIDFLController {
-        TestController(PIDFLCoefficients coefficients) {
-            super(coefficients);
-        }
+        TestController(PIDFLCoefficients coefficients) { super(coefficients); }
 
-        void setLastTime(double lastTime) {
-            this.lastTime = lastTime;
-        }
+        void setLastTime(double lastTime) { this.lastTime = lastTime; }
 
-        void setIntegral(double integral) {
-            this.integral = integral;
-        }
+        void setIntegral(double integral) { this.integral = integral; }
 
-        void setPreviousError(double previousError) {
-            this.previousError = previousError;
-        }
+        void setPreviousError(double previousError) { this.previousError = previousError; }
 
-        double clampForTest(double value) {
-            return clamp(value);
-        }
+        double clampForTest(double value) { return clamp(value); }
     }
 
     @Test
@@ -59,9 +49,8 @@ class PIDFLControllerTest {
 
     @Test
     void getErrorChangeComparesTheLatestAndPreviousError() {
-        PIDFLController controller = new PIDFLController(
-            new PIDFLCoefficients(0.0, 0.0, 0.0, 0.0, 0.0)
-        );
+        PIDFLController controller =
+            new PIDFLController(new PIDFLCoefficients(0.0, 0.0, 0.0, 0.0, 0.0));
 
         controller.setError(2.0);
         assertEquals(2.0, controller.getErrorChange(), EPSILON);
@@ -73,9 +62,8 @@ class PIDFLControllerTest {
 
     @Test
     void proportionalTermContributesToOutput() {
-        TestController controller = new TestController(
-            new PIDFLCoefficients(0.5, 0.0, 0.0, 0.0, 0.0)
-        );
+        TestController controller =
+            new TestController(new PIDFLCoefficients(0.5, 0.0, 0.0, 0.0, 0.0));
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(2.0);
 
@@ -84,9 +72,8 @@ class PIDFLControllerTest {
 
     @Test
     void integralTermAccumulatesErrorOverTime() {
-        TestController controller = new TestController(
-            new PIDFLCoefficients(0.0, 0.5, 0.0, 0.0, 0.0)
-        );
+        TestController controller =
+            new TestController(new PIDFLCoefficients(0.0, 0.5, 0.0, 0.0, 0.0));
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(2.0);
 
@@ -95,9 +82,8 @@ class PIDFLControllerTest {
 
     @Test
     void derivativeTermUsesChangeFromPreviousError() {
-        TestController controller = new TestController(
-            new PIDFLCoefficients(0.0, 0.0, 0.5, 0.0, 0.0)
-        );
+        TestController controller =
+            new TestController(new PIDFLCoefficients(0.0, 0.0, 0.5, 0.0, 0.0));
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setPreviousError(1.0);
         controller.setError(3.0);
@@ -107,9 +93,8 @@ class PIDFLControllerTest {
 
     @Test
     void feedforwardAndLTermsRemainUnclampedUntilFinalClamp() {
-        TestController controller = new TestController(
-            new PIDFLCoefficients(0.0, 0.0, 0.0, 0.25, 0.5)
-        );
+        TestController controller =
+            new TestController(new PIDFLCoefficients(0.0, 0.0, 0.0, 0.25, 0.5));
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(-2.0);
 
@@ -118,9 +103,8 @@ class PIDFLControllerTest {
 
     @Test
     void outputIsClampedBetweenMinusOneAndOne() {
-        TestController controller = new TestController(
-            new PIDFLCoefficients(10.0, 0.0, 0.0, 0.0, 0.0)
-        );
+        TestController controller =
+            new TestController(new PIDFLCoefficients(10.0, 0.0, 0.0, 0.0, 0.0));
 
         assertEquals(1.0, controller.clampForTest(10.0), EPSILON);
         assertEquals(-1.0, controller.clampForTest(-10.0), EPSILON);

@@ -11,7 +11,8 @@ class Vector2DTest {
     @Test
     void constructorsAndComponentConversions() {
         Vector2D fromUnit = new Vector2D(DistanceUnit.CM, 100.0, 50.0);
-        Vector2D fromDistances = new Vector2D(Distance.fromMeters(1.0), Distance.fromCentimeters(50.0));
+        Vector2D fromDistances =
+            new Vector2D(Distance.fromMeters(1.0), Distance.fromCentimeters(50.0));
         Vector2D fromPolar = new Vector2D(Distance.fromMeters(1.0), Angle.fromDegrees(90.0));
 
         assertEquals(100.0, fromUnit.getX(DistanceUnit.CM), EPSILON);
@@ -76,7 +77,8 @@ class Vector2DTest {
 
     @Test
     void rotateRecomputesMagnitudeAndDirection() {
-        Vector2D vector = new Vector2D(DistanceUnit.METER, 1.0, 0.0).rotate(Angle.fromDegrees(90.0));
+        Vector2D vector =
+            new Vector2D(DistanceUnit.METER, 1.0, 0.0).rotate(Angle.fromDegrees(90.0));
 
         assertEquals(1.0, vector.magnitude().toMeters(), EPSILON);
         assertEquals(0.0, vector.getX(DistanceUnit.METER), EPSILON);

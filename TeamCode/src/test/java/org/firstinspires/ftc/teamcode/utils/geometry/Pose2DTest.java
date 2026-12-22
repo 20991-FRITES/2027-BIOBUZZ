@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.pedropathing.geometry.Pose;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.junit.jupiter.api.Test;
 
@@ -17,25 +17,17 @@ class Pose2DTest {
 
     @Test
     void toStringIncludesPositionAndNormalizedHeading() {
-        Pose2D pose = new Pose2D(
-            DistanceUnit.METER,
-            1.0,
-            2.0,
-            AngleUnit.DEGREES,
-            450.0
-        );
+        Pose2D pose = new Pose2D(DistanceUnit.METER, 1.0, 2.0, AngleUnit.DEGREES, 450.0);
 
-        assertEquals(
-            "(Pose2D) x=1.000 m, y=2.000 m, heading=90.00 DEGREES",
-            pose.toString()
-        );
+        assertEquals("(Pose2D) x=1.000 m, y=2.000 m, heading=90.00 DEGREES", pose.toString());
     }
 
     @Test
     void constructorsExposePositionAndHeading() {
         Pose2D fromUnits = new Pose2D(DistanceUnit.INCH, 12.0, 6.0, AngleUnit.DEGREES, 90.0);
-        Pose2D fromObjects = new Pose2D(Distance.fromInches(12.0), Distance.fromInches(6.0),
-            Angle.fromDegrees(90.0));
+        Pose2D fromObjects = new Pose2D(
+            Distance.fromInches(12.0), Distance.fromInches(6.0), Angle.fromDegrees(90.0)
+        );
         Pose2D fromPosition = new Pose2D(fromObjects.getPosition(), Angle.fromDegrees(45.0));
 
         assertEquals(12.0, fromUnits.getX(DistanceUnit.INCH), EPSILON);
@@ -70,10 +62,9 @@ class Pose2DTest {
         assertEquals(2.0, rotated.getY(DistanceUnit.METER), EPSILON);
         assertEquals(90.0, rotated.getHeading(AngleUnit.DEGREES), EPSILON);
 
-        Pose2D transformed = pose.add(new Transform2D(
-            new Vector2D(DistanceUnit.METER, -1.0, 0.5),
-            Angle.fromDegrees(-45.0)
-        ));
+        Pose2D transformed = pose.add(
+            new Transform2D(new Vector2D(DistanceUnit.METER, -1.0, 0.5), Angle.fromDegrees(-45.0))
+        );
         assertEquals(0.0, transformed.getX(DistanceUnit.METER), EPSILON);
         assertEquals(2.5, transformed.getY(DistanceUnit.METER), EPSILON);
         assertEquals(-45.0, transformed.getHeading(AngleUnit.DEGREES), EPSILON);

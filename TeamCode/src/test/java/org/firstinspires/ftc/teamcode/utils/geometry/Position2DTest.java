@@ -14,18 +14,21 @@ class Position2DTest {
     void toStringUsesMetersAndThreeDecimalPlaces() {
         Position2D position = new Position2D(DistanceUnit.INCH, 12.0, 6.0);
 
-        assertEquals(
-            "(Position2D) x=0.305 m, y=0.152 m",
-            position.toString()
-        );
+        assertEquals("(Position2D) x=0.305 m, y=0.152 m", position.toString());
     }
 
     @Test
     void constructorsConvertAndRetainComponents() {
         Position2D fromUnit = new Position2D(DistanceUnit.CM, 100.0, 50.0);
-        Position2D fromDistances = new Position2D(Distance.fromMeters(1.0), Distance.fromCentimeters(50.0));
-        Position2D fromPose = new Position2D(new Pose2D(DistanceUnit.INCH, 12.0, 6.0,
-            org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.RADIANS, 0.0));
+        Position2D fromDistances =
+            new Position2D(Distance.fromMeters(1.0), Distance.fromCentimeters(50.0));
+        Position2D fromPose = new Position2D(new Pose2D(
+            DistanceUnit.INCH,
+            12.0,
+            6.0,
+            org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.RADIANS,
+            0.0
+        ));
 
         assertEquals(100.0, fromUnit.getX(DistanceUnit.CM), EPSILON);
         assertEquals(1000.0, fromUnit.getX(DistanceUnit.MM), EPSILON);

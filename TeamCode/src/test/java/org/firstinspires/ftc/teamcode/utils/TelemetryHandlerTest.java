@@ -12,22 +12,15 @@ class TelemetryHandlerTest {
 
     @Test
     void addDataRequiresInstantiation() {
+        assertThrows(IllegalStateException.class, () -> TelemetryHandler.addData("Key", 1.0));
         assertThrows(
-            IllegalStateException.class,
-            () -> TelemetryHandler.addData("Key", 1.0)
-        );
-        assertThrows(
-            IllegalStateException.class,
-            () -> TelemetryHandler.addData("Key", "%s", "value")
+            IllegalStateException.class, () -> TelemetryHandler.addData("Key", "%s", "value")
         );
     }
 
     @Test
     void addLineAndClearRequireInstantiation() {
-        assertThrows(
-            IllegalStateException.class,
-            () -> TelemetryHandler.addLine("message")
-        );
+        assertThrows(IllegalStateException.class, () -> TelemetryHandler.addLine("message"));
         assertThrows(IllegalStateException.class, TelemetryHandler::clear);
     }
 }

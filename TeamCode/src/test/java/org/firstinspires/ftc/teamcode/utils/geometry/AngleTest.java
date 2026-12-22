@@ -92,18 +92,12 @@ class AngleTest {
 
     @Test
     void defaultNormalizeUsesHalfOpenMinus180To180Range() {
-        assertEquals(-179.0,
-            Angle.fromDegrees(181.0).normalize().toUnnormalizedDegrees(),
-            EPSILON);
-        assertEquals(179.0,
-            Angle.fromDegrees(-181.0).normalize().toUnnormalizedDegrees(),
-            EPSILON);
-        assertEquals(-180.0,
-            Angle.fromDegrees(-180.0).normalize().toUnnormalizedDegrees(),
-            EPSILON);
-        assertEquals(-180.0,
-            Angle.fromDegrees(540.0).normalize().toUnnormalizedDegrees(),
-            EPSILON);
+        assertEquals(-179.0, Angle.fromDegrees(181.0).normalize().toUnnormalizedDegrees(), EPSILON);
+        assertEquals(179.0, Angle.fromDegrees(-181.0).normalize().toUnnormalizedDegrees(), EPSILON);
+        assertEquals(
+            -180.0, Angle.fromDegrees(-180.0).normalize().toUnnormalizedDegrees(), EPSILON
+        );
+        assertEquals(-180.0, Angle.fromDegrees(540.0).normalize().toUnnormalizedDegrees(), EPSILON);
     }
 
     @Test
@@ -111,9 +105,15 @@ class AngleTest {
         Angle min = Angle.fromDegrees(0.0);
         Angle max = Angle.fromDegrees(360.0);
 
-        assertEquals(0.0, Angle.fromDegrees(360.0).normalize(min, max).toUnnormalizedDegrees(), EPSILON);
-        assertEquals(270.0, Angle.fromDegrees(-90.0).normalize(min, max).toUnnormalizedDegrees(), EPSILON);
-        assertEquals(359.0, Angle.fromDegrees(719.0).normalize(min, max).toUnnormalizedDegrees(), EPSILON);
+        assertEquals(
+            0.0, Angle.fromDegrees(360.0).normalize(min, max).toUnnormalizedDegrees(), EPSILON
+        );
+        assertEquals(
+            270.0, Angle.fromDegrees(-90.0).normalize(min, max).toUnnormalizedDegrees(), EPSILON
+        );
+        assertEquals(
+            359.0, Angle.fromDegrees(719.0).normalize(min, max).toUnnormalizedDegrees(), EPSILON
+        );
     }
 
     @Test
@@ -121,10 +121,8 @@ class AngleTest {
         Angle zero = Angle.fromDegrees(0.0);
         Angle one = Angle.fromDegrees(1.0);
 
-        assertThrows(IllegalArgumentException.class, () ->
-            zero.normalize(zero, zero));
-        assertThrows(IllegalArgumentException.class, () ->
-            one.normalize(one, zero));
+        assertThrows(IllegalArgumentException.class, () -> zero.normalize(zero, zero));
+        assertThrows(IllegalArgumentException.class, () -> one.normalize(one, zero));
     }
 
     @Test
