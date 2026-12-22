@@ -54,7 +54,8 @@ public class Vector2D {
         if (mag.isZero()) {
             return this;
         }
-        return new Vector2D(getX().divide(mag), getY().divide(mag));
+        double magnitudeInUnit = mag.getValue(distanceUnit);
+        return new Vector2D(distanceUnit, x / magnitudeInUnit, y / magnitudeInUnit);
     }
 
     /**

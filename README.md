@@ -6,6 +6,7 @@
 <br>
 
 [![Build & Check](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml/badge.svg)](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml)
+[![codecov](https://codecov.io/gh/20991-FRITES/2627-BIOBUZZ/branch/main/graph/badge.svg)](https://codecov.io/gh/20991-FRITES/2627-BIOBUZZ)
 
 ## Welcome !
 

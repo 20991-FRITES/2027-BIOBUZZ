@@ -93,8 +93,9 @@ public abstract class OpModeBase extends LinearOpMode {
         this.shotHandler = new ShotHandler(transfer);
 
         DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID);
-        GBStandardServo hoodServo =
-            hardwareMap.get(GBStandardServo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID);
+        GBStandardServo hoodServo = hardwareMap.<GBStandardServo>get(
+            GBStandardServo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID
+        );
         shooter = new Shooter(shooterMotor, hoodServo);
     }
 

@@ -20,15 +20,31 @@ public class AxonMiniMock extends AxonMini {
 
     public void associateMockEncoder(AnalogAxonInputMock encoder) { this.encoder = encoder; }
 
+    void forwardEncoderPosition(double position) {
+        forwardEncoderPosition(encoder, position);
+    }
+
+    void forwardEncoderPosition(Angle angle) {
+        forwardEncoderPosition(encoder, angle);
+    }
+
+    static void forwardEncoderPosition(AnalogAxonInputMock encoder, double position) {
+        if (encoder != null) encoder.setAxonPosition(position);
+    }
+
+    static void forwardEncoderPosition(AnalogAxonInputMock encoder, Angle angle) {
+        if (encoder != null) encoder.setAxonPosition(angle);
+    }
+
     @Override
     public synchronized void setPosition(double position) {
         super.setPosition(position);
-        encoder.setAxonPosition(position);
+        forwardEncoderPosition(position);
     }
 
     @Override
     public void setPosition(Angle angle) {
         super.setPosition(angle);
-        encoder.setAxonPosition(angle);
+        forwardEncoderPosition(angle);
     }
 }
