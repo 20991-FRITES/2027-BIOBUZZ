@@ -4,8 +4,8 @@ import com.qualcomm.robotcore.hardware.ServoControllerEx;
 import com.qualcomm.robotcore.hardware.configuration.ServoFlavor;
 import com.qualcomm.robotcore.hardware.configuration.annotations.DeviceProperties;
 import com.qualcomm.robotcore.hardware.configuration.annotations.ServoType;
+import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
-import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
 
 @ServoType(
     flavor = ServoFlavor.CUSTOM, usPulseLower = 500, usPulseUpper = 2500, xmlTag = "AxonMiniMock"

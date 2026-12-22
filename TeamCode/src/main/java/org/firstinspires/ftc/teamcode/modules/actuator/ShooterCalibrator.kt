@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.config.ShooterConfig
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance
-import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo
+import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo
 import java.util.AbstractMap
 
 class ShooterCalibrator(motor: DcMotorEx, hoodServo: GBStandardServo) : Shooter(motor, hoodServo) {

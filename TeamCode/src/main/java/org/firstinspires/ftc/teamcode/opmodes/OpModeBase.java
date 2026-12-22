@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
+import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo;
 import org.firstinspires.ftc.teamcode.logic.Movement;
 import org.firstinspires.ftc.teamcode.logic.ShotCalculator;
 import org.firstinspires.ftc.teamcode.logic.ShotHandler;
@@ -15,11 +16,9 @@ import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.modules.actuator.Intake;
 import org.firstinspires.ftc.teamcode.modules.actuator.Shooter;
 import org.firstinspires.ftc.teamcode.modules.actuator.Transfer;
-import org.firstinspires.ftc.teamcode.modules.sensor.BatteryMonitor;
 import org.firstinspires.ftc.teamcode.modules.sensor.GamepadController;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
-import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;
@@ -42,7 +41,6 @@ public abstract class OpModeBase extends LinearOpMode {
     protected Intake intake;
 
     protected GamepadController gamepadController;
-    protected BatteryMonitor batteryMonitor;
 
     public OpModeBase(Team team, boolean useFarStartPose, boolean shouldResetPose) {
         this.team = team;
@@ -67,8 +65,6 @@ public abstract class OpModeBase extends LinearOpMode {
             RobotPosition.getInstance(hardwareMap, team, useFarStartPose, shouldResetPose);
         follower = Constants.createFollower(hardwareMap, robotPosition);
         shotCalculator = new ShotCalculator(robotPosition, team);
-
-        batteryMonitor = new BatteryMonitor(hardwareMap);
 
         gamepadController = new GamepadController(runtime, gamepad1);
 
@@ -129,7 +125,6 @@ public abstract class OpModeBase extends LinearOpMode {
     }
 
     protected void log() {
-        batteryMonitor.log();
         TelemetryHandler.addData("Team", team);
         TelemetryHandler.addData("Runtime", runtime.seconds());
 

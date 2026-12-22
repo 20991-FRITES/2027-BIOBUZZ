@@ -4,9 +4,9 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
-import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
 
 @SuppressWarnings("unused")
 @TeleOp(

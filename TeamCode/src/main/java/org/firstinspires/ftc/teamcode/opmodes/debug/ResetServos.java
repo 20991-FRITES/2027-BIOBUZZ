@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.config.ShooterConfig;
 import org.firstinspires.ftc.teamcode.config.TurretConfig;
+import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini;
+import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
-import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
-import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo;
 
 @SuppressWarnings("unused")
 @TeleOp(

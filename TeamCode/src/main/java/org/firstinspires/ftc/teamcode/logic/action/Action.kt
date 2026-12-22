@@ -1,9 +1,8 @@
-package org.firstinspires.ftc.teamcode.logic.action;
+package org.firstinspires.ftc.teamcode.logic.action
 
-@FunctionalInterface
-public interface Action {
+fun interface Action {
     /**
      * Runs the action. Returns true if the action is complete, false otherwise.
      */
-    boolean run();
+    fun run(): Boolean
 }

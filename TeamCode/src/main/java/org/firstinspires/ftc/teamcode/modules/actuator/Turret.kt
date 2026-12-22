@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.modules.actuator
 import com.qualcomm.robotcore.hardware.AnalogInput
 import org.firstinspires.ftc.teamcode.config.TurretConfig
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
-import org.firstinspires.ftc.teamcode.utils.servo.AxonMini
+import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini
 
 class Turret(
     val servo1: AxonMini,

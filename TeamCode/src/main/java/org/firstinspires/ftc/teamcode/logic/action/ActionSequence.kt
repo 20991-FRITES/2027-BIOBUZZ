@@ -1,30 +1,23 @@
-package org.firstinspires.ftc.teamcode.logic.action;
+package org.firstinspires.ftc.teamcode.logic.action
 
-import java.util.ArrayList;
-import java.util.List;
+/**
+ * Runs a sequence of Actions in order, waiting for each to complete.
+ */
+class ActionSequence(vararg actions: Action) : Action {
+    private val actions = actions.toMutableList()
+    private var currentActionIndex = 0
 
-/// An Action that runs a sequence of Actions in order. Each Action must
-/// complete before the next one starts.
-public class ActionSequence implements Action {
-    private final ArrayList<Action> actions;
-    private int currentActionIndex = 0;
+    fun addAction(action: Action) {
+        actions.add(action)
+    }
 
-    public ActionSequence(Action... actions) { this.actions = new ArrayList<>(List.of(actions)); }
+    override fun run(): Boolean {
+        if (currentActionIndex >= actions.size) return true
 
-    /// Adds an Action to the end of the sequence.
-    public void addAction(Action action) { actions.add(action); }
-
-    @Override
-    public boolean run() {
-        if (currentActionIndex >= actions.size()) {
-            return true; // Sequence is complete
+        if (actions[currentActionIndex].run()) {
+            currentActionIndex++
         }
 
-        Action currentAction = actions.get(currentActionIndex);
-        boolean actionComplete = currentAction.run();
-        if (actionComplete) {
-            currentActionIndex++;
-        }
-        return false; // Sequence is not yet complete
+        return currentActionIndex >= actions.size
     }
 }

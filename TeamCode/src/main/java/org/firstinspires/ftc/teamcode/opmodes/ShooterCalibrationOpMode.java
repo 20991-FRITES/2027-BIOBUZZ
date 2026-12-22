@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.config.ManualOpModeMappings;
+import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo;
 import org.firstinspires.ftc.teamcode.logic.Team;
 import org.firstinspires.ftc.teamcode.modules.actuator.ShooterCalibrator;
 import org.firstinspires.ftc.teamcode.modules.sensor.GamepadController;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance;
-import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo;
 
 public class ShooterCalibrationOpMode extends OpModeBase {
     public ShooterCalibrationOpMode(Team team) { super(team, false, true); }

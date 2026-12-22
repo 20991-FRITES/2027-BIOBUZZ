@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
+import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini;
 import org.firstinspires.ftc.teamcode.modules.actuator.Turret;
 import org.firstinspires.ftc.teamcode.modules.sensor.GamepadController;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
@@ -14,7 +15,6 @@ import org.firstinspires.ftc.teamcode.utils.TimeHelpers;
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 import org.firstinspires.ftc.teamcode.utils.mock.AnalogAxonInputMock;
 import org.firstinspires.ftc.teamcode.utils.mock.AxonMiniMock;
-import org.firstinspires.ftc.teamcode.utils.servo.AxonMini;
 
 @TeleOp(
     name = GroupConstants.CALIBRATION_MODES_GROUP + ": Turret Alignment OpMode",

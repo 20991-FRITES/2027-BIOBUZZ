@@ -1,42 +1,39 @@
-package org.firstinspires.ftc.teamcode.logic.action;
+package org.firstinspires.ftc.teamcode.logic.action
 
-import org.firstinspires.ftc.teamcode.modules.sensor.DistanceSensorMonitor;
-import org.firstinspires.ftc.teamcode.utils.TimeHelpers;
+import org.firstinspires.ftc.teamcode.modules.sensor.DistanceSensorMonitor
+import org.firstinspires.ftc.teamcode.utils.TimeHelpers
 
 /**
  * Waits until both the specified delay has passed AND the robot has at least 3
  * artifacts as reported by the DistanceSensorMonitor. While waiting, the
  * provided Runnable is executed each tick (same behaviour as DelayAction).
  */
-public class WaitForArtifactsAction implements Action {
-    private final double delay;
-    private final Runnable doWhile;
-    private final DistanceSensorMonitor distanceSensorMonitor;
+class WaitForArtifactsAction(
+    delaySec: Double, doWhile: Runnable?, monitor: DistanceSensorMonitor?
+) : Action {
+    private val delay = 0.0
+    private val doWhile: Runnable? = null
+    private val distanceSensorMonitor: DistanceSensorMonitor? = null
 
-    private double start = -1;
+    private var start = -1.0
 
-    public WaitForArtifactsAction(
-        double delaySec, Runnable doWhile, DistanceSensorMonitor monitor
-    ) {
-        throw new UnsupportedOperationException("WaitForArtifactsAction is not yet implemented.");
+    init {
+        throw UnsupportedOperationException("WaitForArtifactsAction is not yet implemented.")
         //        this.delay = delaySec;
         //        this.doWhile = doWhile;
         //        this.distanceSensorMonitor = monitor;
     }
 
-    @Override
-    public boolean run() {
-        if (start < 0)
-            start = TimeHelpers.getRuntime();
+    override fun run(): Boolean {
+        if (start < 0) start = TimeHelpers.getRuntime()
 
-        boolean timeDone = TimeHelpers.getRuntime() - start >= delay;
-        boolean hasThree = distanceSensorMonitor != null
-            && distanceSensorMonitor.getNumberOfArtifactsInRobot() >= 3;
+        val timeDone = TimeHelpers.getRuntime() - start >= delay
+        val hasThree = distanceSensorMonitor != null
+                && distanceSensorMonitor.getNumberOfArtifactsInRobot() >= 3
 
-        boolean done = timeDone && hasThree;
-        if (!done && doWhile != null)
-            doWhile.run();
+        val done = timeDone && hasThree
+        if (!done && doWhile != null) doWhile.run()
 
-        return done;
+        return done
     }
 }

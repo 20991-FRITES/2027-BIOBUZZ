@@ -1,26 +1,15 @@
-package org.firstinspires.ftc.teamcode.logic.action;
+package org.firstinspires.ftc.teamcode.logic.action
 
-import org.firstinspires.ftc.teamcode.utils.TimeHelpers;
+import org.firstinspires.ftc.teamcode.utils.TimeHelpers
 
-public class DelayAction implements Action {
-    private final double delay;
-    private final Runnable doWhile;
+class DelayAction(private val delay: Double, private val doWhile: Runnable) : Action {
+    private var start = -1.0
 
-    private double start = -1;
+    override fun run(): Boolean {
+        if (start < 0) start = TimeHelpers.getRuntime()
 
-    public DelayAction(double delaySec, Runnable doWhile) {
-        this.delay = delaySec;
-        this.doWhile = doWhile;
-    }
-
-    @Override
-    public boolean run() {
-        if (start < 0)
-            start = TimeHelpers.getRuntime();
-
-        boolean done = TimeHelpers.getRuntime() - start >= delay;
-        if (!done)
-            doWhile.run();
-        return done;
+        val done = TimeHelpers.getRuntime() - start >= delay
+        if (!done) doWhile.run()
+        return done
     }
 }

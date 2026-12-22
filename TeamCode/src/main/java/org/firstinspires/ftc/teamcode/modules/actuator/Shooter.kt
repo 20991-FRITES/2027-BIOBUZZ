@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.pidfl.PIDFLControllerMotor
-import org.firstinspires.ftc.teamcode.utils.servo.GBStandardServo
+import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo
 import kotlin.math.abs
 
 open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStandardServo) :

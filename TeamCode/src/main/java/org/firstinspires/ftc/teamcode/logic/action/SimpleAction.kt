@@ -1,13 +1,8 @@
-package org.firstinspires.ftc.teamcode.logic.action;
+package org.firstinspires.ftc.teamcode.logic.action
 
-public class SimpleAction implements Action {
-    private final Runnable fn;
-
-    public SimpleAction(Runnable fn) { this.fn = fn; }
-
-    @Override
-    public boolean run() {
-        fn.run();
-        return true; // Action is complete after one run
+class SimpleAction(private val fn: Runnable) : Action {
+    override fun run(): Boolean {
+        fn.run()
+        return true // Action is complete after one run
     }
 }
