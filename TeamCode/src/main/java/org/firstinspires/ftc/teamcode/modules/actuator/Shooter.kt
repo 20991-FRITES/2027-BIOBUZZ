@@ -6,11 +6,11 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.Servo
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.config.ShooterConfig
+import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.pidfl.PIDFLControllerMotor
-import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo
 import kotlin.math.abs
 
 open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStandardServo) :
@@ -31,12 +31,9 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         this.motor.direction = DcMotorSimple.Direction.FORWARD
         this.hoodServo.direction = Servo.Direction.FORWARD
 
-        this.motorPIDController =
-            PIDFLControllerMotor(
-                motor,
-                ShooterConfig.FLYWHEEL_MAX_VELOCITY,
-                ShooterConfig.FLYWHEEL_PID
-            )
+        this.motorPIDController = PIDFLControllerMotor(
+            motor, ShooterConfig.FLYWHEEL_MAX_VELOCITY, ShooterConfig.FLYWHEEL_PID
+        )
     }
 
     override fun apply() {
@@ -51,8 +48,7 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         motor.power = motorPIDController.get(motorVel)
         hoodServo.setPosition(hoodPos)
         TelemetryHandler.addData(
-            "Shooter motor velocity/target",
-            velocity().toString() + "/" + motorVel
+            "Shooter motor velocity/target", velocity().toString() + "/" + motorVel
         )
         TelemetryHandler.addData(
             "Shooter hood position/target", hoodServo.getPosition().toString() + "/" + hoodPos
@@ -101,7 +97,7 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
     }
 
     protected fun velocity(): Double {
-        return motor.getVelocity()
+        return motor.velocity
     }
 
     protected fun targetVelocity(): Double {
@@ -112,18 +108,13 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         return hoodTargetPosition
     }
 
-    val isReadyToShoot: Boolean
-        get() {
-            // TODO: hoodServo.getPosition() is probably meaningless
-            val hoodError =
-                abs(hoodServo.getPosition() - hoodTargetPosition)
-            return (isRunning
-                    and motorPIDController.isStableAtTarget(
-                ShooterConfig.FLYWHEEL_ERROR_MARGIN,
-                ShooterConfig.FLYWHEEL_STABLE_THRESHOLD
-            ))
-                    && hoodError <= ShooterConfig.HOOD_ERROR_MARGIN
-        }
+    fun isReadyToShoot(): Boolean {
+        // TODO: hoodServo.getPosition() is probably meaningless
+        val hoodError = abs(hoodServo.getPosition() - hoodTargetPosition)
+        return isRunning && motorPIDController.isStableAtTarget(
+            ShooterConfig.FLYWHEEL_ERROR_MARGIN, ShooterConfig.FLYWHEEL_STABLE_THRESHOLD
+        ) && hoodError <= ShooterConfig.HOOD_ERROR_MARGIN
+    }
 
     protected fun computeVelocity(horizontalShootingDistance: Distance): Double {
         // Calibrated from the following data in (shooting distance meters, motor
@@ -143,8 +134,7 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
     }
 
     override fun getCurrentState(): java.util.HashMap<String?, in Any>? {
-        val state =
-            java.util.HashMap<String?, Any?>()
+        val state = java.util.HashMap<String?, Any?>()
         state["motorTargetVelocity"] = motorTargetVelocity
         state["hoodTargetPosition"] = hoodTargetPosition
         state["isRunning"] = isRunning

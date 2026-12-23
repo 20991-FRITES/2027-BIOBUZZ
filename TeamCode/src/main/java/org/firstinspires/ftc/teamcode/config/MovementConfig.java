@@ -8,11 +8,6 @@ import org.firstinspires.ftc.teamcode.utils.pidfl.PIDFLCoefficients;
 
 @Config
 public class MovementConfig {
-    public static double FRONT_LEFT_COEFF = 1;
-    public static double FRONT_RIGHT_COEFF = 1;
-    public static double BACK_LEFT_COEFF = 1;
-    public static double BACK_RIGHT_COEFF = 1;
-
     public static DcMotorSimple.Direction FRONT_LEFT_DIRECTION = DcMotorSimple.Direction.REVERSE;
     public static DcMotorSimple.Direction FRONT_RIGHT_DIRECTION = DcMotorSimple.Direction.FORWARD;
     public static DcMotorSimple.Direction BACK_LEFT_DIRECTION = DcMotorSimple.Direction.REVERSE;

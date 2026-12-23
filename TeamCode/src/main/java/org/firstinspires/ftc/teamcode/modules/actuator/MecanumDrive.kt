@@ -5,15 +5,17 @@ import org.firstinspires.ftc.teamcode.config.MovementConfig
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.sign
 
 class MecanumDrive(
-    val frontLeft: DcMotor,
-    val frontRight: DcMotor,
-    val backLeft: DcMotor,
-    val backRight: DcMotor,
+    private val frontLeft: DcMotor,
+    private val frontRight: DcMotor,
+    private val backLeft: DcMotor,
+    private val backRight: DcMotor,
 ) : RobotActuatorModule {
-    val motorList = listOf(frontLeft, frontRight, backLeft, backRight)
+    private var frontLeftPower = 0.0
+    private var frontRightPower = 0.0
+    private var backLeftPower = 0.0
+    private var backRightPower = 0.0
 
     init {
         frontLeft.direction = MovementConfig.FRONT_LEFT_DIRECTION
@@ -21,30 +23,28 @@ class MecanumDrive(
         backLeft.direction = MovementConfig.BACK_LEFT_DIRECTION
         backRight.direction = MovementConfig.BACK_RIGHT_DIRECTION
 
-        motorList.forEach {
-            it.zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE
-        }
+        val zeroBehavior = DcMotor.ZeroPowerBehavior.BRAKE
+        frontLeft.zeroPowerBehavior = zeroBehavior
+        frontRight.zeroPowerBehavior = zeroBehavior
+        backLeft.zeroPowerBehavior = zeroBehavior
+        backRight.zeroPowerBehavior = zeroBehavior
     }
 
     fun move(forward: Double, strafe: Double, turnSpeed: Double) {
         val denominator = max(abs(forward) + abs(strafe) + abs(turnSpeed), 1.0)
 
-        frontLeft.power += (forward - strafe - turnSpeed) / denominator
-        frontRight.power += (forward + strafe + turnSpeed) / denominator
-        backLeft.power += (forward + strafe - turnSpeed) / denominator
-        backRight.power += (forward - strafe + turnSpeed) / denominator
-
-        frontLeft.power *= MovementConfig.FRONT_LEFT_COEFF
-        frontRight.power *= MovementConfig.FRONT_RIGHT_COEFF
-        backLeft.power *= MovementConfig.BACK_LEFT_COEFF
-        backRight.power *= MovementConfig.BACK_RIGHT_COEFF
+        frontLeftPower += (forward - strafe - turnSpeed) / denominator
+        frontRightPower += (forward + strafe + turnSpeed) / denominator
+        backLeftPower += (forward + strafe - turnSpeed) / denominator
+        backRightPower += (forward - strafe + turnSpeed) / denominator
     }
 
     /// Applies the computed motor powers to the motors, then resets them.
     override fun apply() {
-        motorList.forEach {
-            it.power = it.power.coerceIn(-1.0, 1.0)
-        }
+        frontLeft.power = frontLeftPower.coerceIn(-1.0, 1.0)
+        frontRight.power = frontRightPower.coerceIn(-1.0, 1.0)
+        backLeft.power = backLeftPower.coerceIn(-1.0, 1.0)
+        backRight.power = backRightPower.coerceIn(-1.0, 1.0)
 
         TelemetryHandler.addLine("--- MECANUM DRIVE ---")
         TelemetryHandler.addData("Front Left", frontLeft.power)
@@ -56,26 +56,20 @@ class MecanumDrive(
     }
 
     fun isMoving(): Boolean {
-        return max(
-            max(abs(frontLeft.power), abs(frontRight.power)),
-            max(abs(backLeft.power), abs(backRight.power))
-        ) > 0.02
+        return maxOf(frontLeftPower, frontRightPower, backLeftPower, backRightPower) > 0.02
     }
 
     private fun reset() {
-        motorList.forEach {
-            it.power = 0.0
-        }
+        frontLeftPower = 0.0
+        frontRightPower = 0.0
+        backLeftPower = 0.0
+        backRightPower = 0.0
     }
 
-    override fun getCurrentState(): HashMap<String?, Any?> {
-        return object : HashMap<String?, Any?>() {
-            init {
-                put("frontLeftPower", frontLeft.power)
-                put("frontRightPower", frontRight.power)
-                put("backLeftPower", backLeft.power)
-                put("backRightPower", backRight.power)
-            }
-        }
-    }
+    override fun getCurrentState(): HashMap<String?, Any?> = hashMapOf(
+        "frontLeftPower" to frontLeft.power,
+        "frontRightPower" to frontRight.power,
+        "backLeftPower" to backLeft.power,
+        "backRightPower" to backRight.power,
+    )
 }

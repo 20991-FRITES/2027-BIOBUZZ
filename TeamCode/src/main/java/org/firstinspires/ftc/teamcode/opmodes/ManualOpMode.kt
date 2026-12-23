@@ -106,7 +106,7 @@ open class ManualOpMode : OpModeBase {
         if (isChildMode) {
             val threshold = Angle.fromDegrees(15.0)
             val angle =
-                robotPosition.getPose().getPosition().angleTo(shotCalculator.targetGoalPos())
+                robotPosition.getPosition().angleTo(shotCalculator.targetGoalPos())
             val angleDiff = angle.subtract(robotPosition.getHeading())
             if (!angleDiff.abs().leq(threshold))  // TODO: broken logic
                 allowedToShoot = false
@@ -114,7 +114,7 @@ open class ManualOpMode : OpModeBase {
 
         // Make sure the shooter reached its target velocity
         if (allowedToShoot
-            && ((isPressActive(ManualOpModeMappings.SHOOT) && shooter.isReadyToShoot)
+            && ((isPressActive(ManualOpModeMappings.SHOOT) && shooter.isReadyToShoot())
                     || (isPressActive(ManualOpModeMappings.FORCE_SHOOT) && !isChildMode))
         ) {
             shotHandler.shootContinue()
@@ -133,7 +133,7 @@ open class ManualOpMode : OpModeBase {
     }
 
     private fun handleDriverIndicators() {
-        if (shooter.isReadyToShoot) gamepadController.ledGreen(Gamepad.LED_DURATION_CONTINUOUS)
+        if (shooter.isReadyToShoot()) gamepadController.ledGreen(Gamepad.LED_DURATION_CONTINUOUS)
         else gamepadController.ledRed(Gamepad.LED_DURATION_CONTINUOUS)
     }
 

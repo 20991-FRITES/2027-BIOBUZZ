@@ -21,7 +21,7 @@ open class ServoBase(
     }
 
     open fun setPosition(angle: Angle) {
-        val normalized = angle.normalize(Angle.fromDegrees(0.0), range)
+        val normalized = angle.normalize(Angle.fromDegrees(0.0), Angle.fromDegrees(360.0))
         val ratio = Math.clamp(normalized.ratio(range), 0.0, 1.0)
         super.setPosition(ratio)
     }

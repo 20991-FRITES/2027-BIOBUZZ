@@ -12,12 +12,11 @@ class ActionSequence(vararg actions: Action) : Action {
     }
 
     override fun run(): Boolean {
-        if (currentActionIndex >= actions.size) return true
+        if (currentActionIndex >= actions.size)
+            return true // Sequence is complete
 
-        if (actions[currentActionIndex].run()) {
+        if (actions[currentActionIndex].run())
             currentActionIndex++
-        }
-
-        return currentActionIndex >= actions.size
+        return false
     }
 }
