@@ -39,7 +39,7 @@ spotless {
 
     kotlin {
         target("**/*.kt")
-        ktfmt().kotlinlangStyle()
+        ktfmt('0.65.1').kotlinlangStyle()
     }
 }
 

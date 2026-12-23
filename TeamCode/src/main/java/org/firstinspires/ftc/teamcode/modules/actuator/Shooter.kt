@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.Servo
+import kotlin.math.abs
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.config.ShooterConfig
 import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo
@@ -11,7 +12,6 @@ import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.pidfl.PIDFLControllerMotor
-import kotlin.math.abs
 
 open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStandardServo) :
     RobotActuatorModule {
