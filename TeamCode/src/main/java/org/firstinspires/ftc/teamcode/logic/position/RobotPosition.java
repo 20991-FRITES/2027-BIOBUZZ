@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.logic.position;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.logic.Team;
@@ -32,15 +33,21 @@ public class RobotPosition {
     private double previousPoseTimeSec;
 
     public static RobotPosition getInstance(
-        HardwareMap hardwareMap, Team color, boolean useFarStartPose, boolean forceNewInstance
+        HardwareMap hardwareMap,
+        Team color,
+        boolean useFarStartPose,
+        boolean forceNewInstance,
+        Gamepad gamepad
     ) {
         if (instance == null || forceNewInstance) {
-            instance = new RobotPosition(hardwareMap, color, useFarStartPose);
+            instance = new RobotPosition(hardwareMap, color, useFarStartPose, gamepad);
         }
         return instance;
     }
 
-    private RobotPosition(HardwareMap hardwareMap, Team color, boolean useFarStartPose) {
+    private RobotPosition(
+        HardwareMap hardwareMap, Team color, boolean useFarStartPose, Gamepad gamepad
+    ) {
         this.color = color;
 
         if (useFarStartPose)
@@ -49,7 +56,7 @@ public class RobotPosition {
             pose = PlayingField.startPose(color);
 
         limelightHandler = new LimelightHandler(hardwareMap);
-        odometryHandler = new OdometryHandler(hardwareMap, pose);
+        odometryHandler = new OdometryHandler(hardwareMap, pose, gamepad);
 
         limelightHandler.start();
 
@@ -164,10 +171,45 @@ public class RobotPosition {
         double length = HardwareConfig.ROBOT_SIZE.getX().toInches();
         double width = HardwareConfig.ROBOT_SIZE.getY().toInches();
 
-        // Draw robot rectangle
-        packet.fieldOverlay().setStroke("red").setStrokeWidth(2).strokeRect(
-            robotX - length / 2, robotY - width / 2, length, width
-        );
+        // Draw rotated robot rectangle
+        double halfLength = length / 2;
+        double halfWidth = width / 2;
+
+        double cos = heading.cos();
+        double sin = heading.sin();
+
+        // Robot corners relative to its center
+        double[][] corners = {
+            {-halfLength, -halfWidth},
+            {halfLength, -halfWidth},
+            {halfLength, halfWidth},
+            {-halfLength, halfWidth}
+        };
+
+        // Rotate and translate corners
+        double[][] rotatedCorners = new double[4][2];
+
+        for (int i = 0; i < 4; i++) {
+            double x = corners[i][0];
+            double y = corners[i][1];
+
+            rotatedCorners[i][0] = robotX + x * cos - y * sin;
+            rotatedCorners[i][1] = robotY + x * sin + y * cos;
+        }
+
+        // Draw rectangle edges
+        packet.fieldOverlay().setStroke("red").setStrokeWidth(2);
+
+        for (int i = 0; i < 4; i++) {
+            int next = (i + 1) % 4;
+
+            packet.fieldOverlay().strokeLine(
+                rotatedCorners[i][0],
+                rotatedCorners[i][1],
+                rotatedCorners[next][0],
+                rotatedCorners[next][1]
+            );
+        }
 
         // Robot heading arrow
         double robotArrowLength = 12;
@@ -185,9 +227,10 @@ public class RobotPosition {
         double turretEndX = robotX + 12 * absoluteTurretHeading.cos();
         double turretEndY = robotY + 12 * absoluteTurretHeading.sin();
 
-        // Turret
+        // Turret center
         packet.fieldOverlay().setStroke("blue").setStrokeWidth(2).strokeCircle(robotX, robotY, 2.5);
 
+        // Turret heading arrow
         packet.fieldOverlay().setStroke("blue").setStrokeWidth(3).strokeLine(
             robotX, robotY, turretEndX, turretEndY
         );

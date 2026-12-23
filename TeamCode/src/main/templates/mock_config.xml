@@ -17,7 +17,7 @@
             <gbStandard name="${INTAKE_FRONT_SERVO}" port="0" />
 
             <LynxEmbeddedIMU name="${IMU}" bus="0" port="0" />
-            <goBILDAPinpoint name="${ODOMETRY_POD}" bus="1" port="0" />
+            <goBILDAPinpointMock name="${ODOMETRY_POD}" bus="1" port="0" />
 
         </LynxModule>
 

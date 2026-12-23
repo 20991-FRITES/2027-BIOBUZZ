@@ -67,8 +67,9 @@ public abstract class OpModeBase extends LinearOpMode {
 
         runtime = new ElapsedTime();
 
-        robotPosition =
-            RobotPosition.getInstance(hardwareMap, team, useFarStartPose, shouldResetPose);
+        robotPosition = RobotPosition.getInstance(
+            hardwareMap, team, useFarStartPose, shouldResetPose, gamepad1
+        );
         follower = Constants.createFollower(hardwareMap, robotPosition);
         shotCalculator = new ShotCalculator(robotPosition, team);
 
@@ -140,6 +141,11 @@ public abstract class OpModeBase extends LinearOpMode {
         shotCalculator.update();
         shooter.update(shotCalculator.getShotMagnitude(), shotCalculator.getHoodAngle());
         turret.setTargetAngle(shotCalculator.getShotAngle().subtract(robotPosition.getHeading()));
+
+        turret.setTargetAngle(
+            shotCalculator.getShotAngle().subtract(robotPosition.getPose().getHeading())
+        );
+        turret.apply();
 
         TelemetryHandler.addData("Shooting target distance", shotCalculator.getShotMagnitude());
         TelemetryHandler.addData("Shooting target angle", shotCalculator.getShotAngle());

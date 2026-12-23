@@ -37,7 +37,7 @@ public class DrivetrainOpMode extends LinearOpMode {
     private void initialize() {
         TelemetryHandler.instantiate(telemetry);
 
-        robotPosition = RobotPosition.getInstance(hardwareMap, Team.RED, false, true);
+        robotPosition = RobotPosition.getInstance(hardwareMap, Team.RED, false, true, gamepad1);
         shotCalculator = new ShotCalculator(robotPosition, Team.RED);
 
         DcMotor moveFL = hardwareMap.get(DcMotor.class, HardwareConfig.FRONT_LEFT_MOTOR_ID);
