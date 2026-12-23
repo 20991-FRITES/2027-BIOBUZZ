@@ -139,6 +139,7 @@ public abstract class OpModeBase extends LinearOpMode {
 
         shotCalculator.update();
         shooter.update(shotCalculator.getShotMagnitude(), shotCalculator.getHoodAngle());
+        turret.setTargetAngle(shotCalculator.getShotAngle().subtract(robotPosition.getHeading()));
 
         TelemetryHandler.addData("Shooting target distance", shotCalculator.getShotMagnitude());
         TelemetryHandler.addData("Shooting target angle", shotCalculator.getShotAngle());
@@ -168,6 +169,7 @@ public abstract class OpModeBase extends LinearOpMode {
         intake.apply();
         shotHandler.apply();
         shooter.apply();
+        turret.apply();
     }
 
     protected void apply() { apply(false); }
