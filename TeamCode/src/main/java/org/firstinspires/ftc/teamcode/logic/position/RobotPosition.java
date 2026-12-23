@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.logic.position;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.geometry.Pose;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.logic.Team;
@@ -37,16 +36,19 @@ public class RobotPosition {
         Team color,
         boolean useFarStartPose,
         boolean forceNewInstance,
-        Gamepad gamepad
+        OdometryHandler odometryHandler
     ) {
         if (instance == null || forceNewInstance) {
-            instance = new RobotPosition(hardwareMap, color, useFarStartPose, gamepad);
+            instance = new RobotPosition(hardwareMap, color, useFarStartPose, odometryHandler);
         }
         return instance;
     }
 
     private RobotPosition(
-        HardwareMap hardwareMap, Team color, boolean useFarStartPose, Gamepad gamepad
+        HardwareMap hardwareMap,
+        Team color,
+        boolean useFarStartPose,
+        OdometryHandler odometryHandler
     ) {
         this.color = color;
 
@@ -56,7 +58,7 @@ public class RobotPosition {
             pose = PlayingField.startPose(color);
 
         limelightHandler = new LimelightHandler(hardwareMap);
-        odometryHandler = new OdometryHandler(hardwareMap, pose, gamepad);
+        this.odometryHandler = odometryHandler;
 
         limelightHandler.start();
 

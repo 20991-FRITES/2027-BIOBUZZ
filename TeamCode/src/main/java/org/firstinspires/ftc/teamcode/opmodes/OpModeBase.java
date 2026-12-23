@@ -14,6 +14,8 @@ import org.firstinspires.ftc.teamcode.logic.Movement;
 import org.firstinspires.ftc.teamcode.logic.ShotCalculator;
 import org.firstinspires.ftc.teamcode.logic.ShotHandler;
 import org.firstinspires.ftc.teamcode.logic.Team;
+import org.firstinspires.ftc.teamcode.logic.field.PlayingField;
+import org.firstinspires.ftc.teamcode.logic.position.OdometryHandler;
 import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.modules.actuator.Intake;
 import org.firstinspires.ftc.teamcode.modules.actuator.Shooter;
@@ -47,6 +49,7 @@ public abstract class OpModeBase extends LinearOpMode {
 
     protected GamepadController gamepadController;
     protected Turret turret;
+    protected OdometryHandler odometryHandler;
 
     public OpModeBase(Team team, boolean useFarStartPose, boolean shouldResetPose) {
         this.team = team;
@@ -67,8 +70,10 @@ public abstract class OpModeBase extends LinearOpMode {
 
         runtime = new ElapsedTime();
 
+        odometryHandler = new OdometryHandler(hardwareMap, PlayingField.startPose(team), gamepad1);
+
         robotPosition = RobotPosition.getInstance(
-            hardwareMap, team, useFarStartPose, shouldResetPose, gamepad1
+            hardwareMap, team, useFarStartPose, shouldResetPose, odometryHandler
         );
         follower = Constants.createFollower(hardwareMap, robotPosition);
         shotCalculator = new ShotCalculator(robotPosition, team);

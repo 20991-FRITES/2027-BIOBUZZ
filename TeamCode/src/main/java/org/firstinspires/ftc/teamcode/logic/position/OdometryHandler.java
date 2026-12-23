@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.logic.position;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
 import static org.firstinspires.ftc.teamcode.config.OdometryConfig.ENCODER_X_DIRECTION;
 import static org.firstinspires.ftc.teamcode.config.OdometryConfig.ENCODER_X_Y_OFFSET;
 import static org.firstinspires.ftc.teamcode.config.OdometryConfig.ENCODER_Y_DIRECTION;
@@ -10,7 +9,6 @@ import androidx.annotation.Nullable;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
-import org.firstinspires.ftc.teamcode.modules.sensor.GamepadController;
 import org.firstinspires.ftc.teamcode.modules.sensor.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.utils.geometry.Pose2D;
 import org.firstinspires.ftc.teamcode.utils.mock.GoBildaPinpointDriverMock;

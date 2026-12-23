@@ -7,6 +7,8 @@ import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.logic.Movement;
 import org.firstinspires.ftc.teamcode.logic.ShotCalculator;
 import org.firstinspires.ftc.teamcode.logic.Team;
+import org.firstinspires.ftc.teamcode.logic.field.PlayingField;
+import org.firstinspires.ftc.teamcode.logic.position.OdometryHandler;
 import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
@@ -22,6 +24,7 @@ public class DrivetrainOpMode extends LinearOpMode {
 
     private ShotCalculator shotCalculator;
     private Movement move;
+    private OdometryHandler odometryHandler;
 
     @Override
     public void runOpMode() {
@@ -37,7 +40,11 @@ public class DrivetrainOpMode extends LinearOpMode {
     private void initialize() {
         TelemetryHandler.instantiate(telemetry);
 
-        robotPosition = RobotPosition.getInstance(hardwareMap, Team.RED, false, true, gamepad1);
+        odometryHandler =
+            new OdometryHandler(hardwareMap, PlayingField.startPose(Team.RED), gamepad1);
+
+        robotPosition =
+            RobotPosition.getInstance(hardwareMap, Team.RED, false, true, odometryHandler);
         shotCalculator = new ShotCalculator(robotPosition, Team.RED);
 
         DcMotor moveFL = hardwareMap.get(DcMotor.class, HardwareConfig.FRONT_LEFT_MOTOR_ID);

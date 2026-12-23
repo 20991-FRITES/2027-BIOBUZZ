@@ -138,7 +138,7 @@ public class AnalogAxonInputMock extends AnalogInput {
 
     /**
      * Sets target servo position using an angle.
-     *
+     * <p>
      * 0 radians = center
      * -175 degrees = minimum
      * +175 degrees = maximum
@@ -157,10 +157,10 @@ public class AnalogAxonInputMock extends AnalogInput {
 
     /**
      * Updates simulated servo physics.
-     *
+     * <p>
      * The simulation uses elapsed real time, so movement is
      * independent of how frequently getVoltage() is called.
-     *
+     * <p>
      * Position is maintained as the actual physical shaft position.
      * Encoder measurements never modify this value.
      */
@@ -305,7 +305,7 @@ public class AnalogAxonInputMock extends AnalogInput {
 
     /**
      * Returns absolute analog encoder voltage.
-     *
+     * <p>
      * The voltage is always derived directly from the actual
      * shaft position. Measurement noise never accumulates.
      */

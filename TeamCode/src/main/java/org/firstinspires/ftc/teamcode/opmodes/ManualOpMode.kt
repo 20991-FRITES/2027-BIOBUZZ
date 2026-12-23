@@ -80,7 +80,7 @@ open class ManualOpMode : OpModeBase {
         )
 
         if (isPressActive(ManualOpModeMappings.LOCK_TOWARDS_SHOOT) && !move.lockingTowardsGoal()) move.turnTowardsHeading(
-            shotCalculator.getShotAngle()
+            shotCalculator.shotAngle
         )
         else move.rotate(gamepadController.gamepad, isPressActive(ManualOpModeMappings.SLOW_TURN))
     }
@@ -122,7 +122,7 @@ open class ManualOpMode : OpModeBase {
         } else {
             shotHandler.shootDontContinue()
 
-            if (isPressActive(ManualOpModeMappings.SHOOT)) gamepadController.rumble(50) // Shooter isn't ready
+            if (isPressActive(ManualOpModeMappings.SHOOT)) gamepadController.rumble(30) // Shooter isn't ready
             else shotHandler.shootReset()
         }
     }
