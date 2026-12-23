@@ -36,6 +36,11 @@ spotless {
         clangFormat(cfVer).style('file')
         removeUnusedImports()
     }
+
+    kotlin {
+        target("**/*.kt")
+        ktfmt().kotlinlangStyle()
+    }
 }
 
 // Include common definitions.
