@@ -1,0 +1,55 @@
+name: Setup Android & LLVM Environment
+description: Installs JDK 21, clang-format 21, and Android SDK
+
+inputs:
+  api-level:
+    required: false
+    default: "34"
+  build-tools:
+    required: false
+    default: "34.0.0"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 21 (Temurin)
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 21
+
+    - name: Install system dependencies
+      shell: bash
+      run: |
+        sudo apt-get update -y
+        sudo apt-get install -y --no-install-recommends unzip wget ca-certificates
+        wget https://apt.llvm.org/llvm.sh
+        chmod +x llvm.sh
+        sudo ./llvm.sh 21
+        sudo apt-get install -y clang-format-21
+        sudo ln -sf /usr/bin/clang-format-21 /usr/local/bin/clang-format
+
+    - name: Install Android SDK command-line tools
+      shell: bash
+      run: |
+        mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+        wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdtools.zip
+        unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+        mv /tmp/cmdtools/cmdline-tools "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+        rm -rf /tmp/cmdtools /tmp/cmdtools.zip
+
+    - name: Install Android SDK components
+      shell: bash
+      run: |
+        export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+        yes | sdkmanager --licenses > /dev/null || true
+        sdkmanager \
+          "platform-tools" \
+          "platforms;android-${{ inputs.api-level }}" \
+          "build-tools;${{ inputs.build-tools }}"
+
+    - name: Configure Gradle + SDK
+      shell: bash
+      run: |
+        echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+        chmod +x ./gradlew
