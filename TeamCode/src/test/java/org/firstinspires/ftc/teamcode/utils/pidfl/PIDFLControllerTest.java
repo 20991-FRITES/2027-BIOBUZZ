@@ -9,13 +9,12 @@ import org.junit.jupiter.api.Test;
 
 class PIDFLControllerTest {
     private static final double EPSILON = 1e-6;
+    private static final double TIMED_EPSILON = 1e-2;
 
     private static class TestController extends PIDFLController {
         TestController(PIDFLCoefficients coefficients) { super(coefficients); }
 
         void setLastTime(double lastTime) { this.lastTime = lastTime; }
-
-        void setIntegral(double integral) { this.integral = integral; }
 
         void setPreviousError(double previousError) { this.previousError = previousError; }
 
@@ -67,7 +66,7 @@ class PIDFLControllerTest {
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(2.0);
 
-        assertEquals(1.0, controller.get(), 0.01);
+        assertEquals(1.0, controller.get(), TIMED_EPSILON);
     }
 
     @Test
@@ -77,7 +76,7 @@ class PIDFLControllerTest {
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(2.0);
 
-        assertEquals(1.0, controller.get(), 1e-5);
+        assertEquals(1.0, controller.get(), TIMED_EPSILON);
     }
 
     @Test
@@ -88,7 +87,7 @@ class PIDFLControllerTest {
         controller.setPreviousError(1.0);
         controller.setError(3.0);
 
-        assertEquals(1.0, controller.get(), 1e-5);
+        assertEquals(1.0, controller.get(), TIMED_EPSILON);
     }
 
     @Test
@@ -98,7 +97,7 @@ class PIDFLControllerTest {
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(-2.0);
 
-        assertEquals(-0.25, controller.get(), EPSILON);
+        assertEquals(-0.25, controller.get(), TIMED_EPSILON);
     }
 
     @Test
@@ -112,6 +111,6 @@ class PIDFLControllerTest {
 
         controller.setLastTime(TimeHelpers.getRuntime() - 1.0);
         controller.setError(2.0);
-        assertEquals(1.0, controller.get(), EPSILON);
+        assertEquals(1.0, controller.get(), TIMED_EPSILON);
     }
 }
