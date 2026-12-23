@@ -13,10 +13,14 @@ open class ManualOpMode : OpModeBase {
 
     constructor(team: Team?, isAfterAuto: Boolean) : super(team, false, !isAfterAuto)
 
-    constructor(team: Team?, isAfterAuto: Boolean, isChildMode: Boolean) : super(
+    constructor(
+        team: Team?,
+        isAfterAuto: Boolean,
+        isChildMode: Boolean,
+    ) : super(
         team,
         false,
-        !isAfterAuto
+        !isAfterAuto,
     ) {
         this.isChildMode = isChildMode
     }
@@ -73,23 +77,28 @@ open class ManualOpMode : OpModeBase {
     private fun handleMovement() {
         if (isPressActive(ManualOpModeMappings.SUPER_SLOW_MODE_TOGGLE)) move.toggleSuperSlow()
         if (isPressActive(ManualOpModeMappings.DRIVE_MODE_TOGGLE)) move.toggleMovementMode()
-        if (isPressActive(ManualOpModeMappings.LOCK_TOWARDS_SHOOT_TOGGLE)) move.toggleLockTowardsGoal()
+        if (isPressActive(ManualOpModeMappings.LOCK_TOWARDS_SHOOT_TOGGLE))
+            move.toggleLockTowardsGoal()
 
         move.joystickTranslate(
-            gamepadController.gamepad, isPressActive(ManualOpModeMappings.SLOW_MOVE)
+            gamepadController.gamepad,
+            isPressActive(ManualOpModeMappings.SLOW_MOVE),
         )
 
-        if (isPressActive(ManualOpModeMappings.LOCK_TOWARDS_SHOOT) && !move.lockingTowardsGoal()) move.turnTowardsHeading(
-            shotCalculator.shotAngle
-        )
+        if (isPressActive(ManualOpModeMappings.LOCK_TOWARDS_SHOOT) && !move.lockingTowardsGoal())
+            move.turnTowardsHeading(
+                shotCalculator.shotAngle,
+            )
         else move.rotate(gamepadController.gamepad, isPressActive(ManualOpModeMappings.SLOW_TURN))
     }
 
     private fun handleMacros() {
-        if (isPressActive(ManualOpModeMappings.MOVE_TO_LEFT_SHOOTING_SPOT)) move.initMacro(Movement.Macro.MOVE_TO_SHOOT_LEFT)
-        else if (isPressActive(ManualOpModeMappings.MOVE_TO_RIGHT_SHOOTING_SPOT)) move.initMacro(
-            Movement.Macro.MOVE_TO_SHOOT_RIGHT
-        )
+        if (isPressActive(ManualOpModeMappings.MOVE_TO_LEFT_SHOOTING_SPOT))
+            move.initMacro(Movement.Macro.MOVE_TO_SHOOT_LEFT)
+        else if (isPressActive(ManualOpModeMappings.MOVE_TO_RIGHT_SHOOTING_SPOT))
+            move.initMacro(
+                Movement.Macro.MOVE_TO_SHOOT_RIGHT,
+            )
         else if (isPressActive(ManualOpModeMappings.MOVE_TO_PARKING_SPOT)) {
             move.initMacro(Movement.Macro.MOVE_TO_PARK)
             shooter.off()
@@ -105,24 +114,25 @@ open class ManualOpMode : OpModeBase {
         var allowedToShoot = true
         if (isChildMode) {
             val threshold = Angle.fromDegrees(15.0)
-            val angle =
-                robotPosition.getPosition().angleTo(shotCalculator.targetGoalPos())
+            val angle = robotPosition.getPosition().angleTo(shotCalculator.targetGoalPos())
             val angleDiff = angle.subtract(robotPosition.getHeading())
-            if (!angleDiff.abs().leq(threshold))  // TODO: broken logic
-                allowedToShoot = false
+            if (!angleDiff.abs().leq(threshold)) // TODO: broken logic
+             allowedToShoot = false
         }
 
         // Make sure the shooter reached its target velocity
-        if (allowedToShoot
-            && ((isPressActive(ManualOpModeMappings.SHOOT) && shooter.isReadyToShoot())
-                    || (isPressActive(ManualOpModeMappings.FORCE_SHOOT) && !isChildMode))
+        if (
+            allowedToShoot &&
+                ((isPressActive(ManualOpModeMappings.SHOOT) && shooter.isReadyToShoot()) ||
+                    (isPressActive(ManualOpModeMappings.FORCE_SHOOT) && !isChildMode))
         ) {
             shotHandler.shootContinue()
             intake.on()
         } else {
             shotHandler.shootDontContinue()
 
-            if (isPressActive(ManualOpModeMappings.SHOOT)) gamepadController.rumble(30) // Shooter isn't ready
+            if (isPressActive(ManualOpModeMappings.SHOOT))
+                gamepadController.rumble(30) // Shooter isn't ready
             else shotHandler.shootReset()
         }
     }
@@ -137,7 +147,7 @@ open class ManualOpMode : OpModeBase {
         else gamepadController.ledRed(Gamepad.LED_DURATION_CONTINUOUS)
     }
 
-    /** Returns true if the button mapping is active based on its press type.  */
+    /** Returns true if the button mapping is active based on its press type. */
     private fun isPressActive(mapping: ButtonMapping): Boolean {
         return gamepadController.isPressActive(mapping)
     }

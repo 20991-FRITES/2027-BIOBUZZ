@@ -11,17 +11,18 @@ import org.firstinspires.ftc.teamcode.utils.geometry.Angle
     flavor = ServoFlavor.CUSTOM,
     xmlTag = "gbStandard",
     usPulseLower = 500.0,
-    usPulseUpper = 2500.0
+    usPulseUpper = 2500.0,
 )
 @DeviceProperties(
     name = "GB 2000 Series Dual Mode Servo",
     xmlTag = "gbStandard",
-    defaultDevice = false
+    defaultDevice = false,
 )
-class GBStandardServo(servoController: ServoControllerEx?, portNumber: Int) : ServoBase(
-    servoController,
-    portNumber,
-    ServoConfigurationType.getStandardServoType(),
-    PwmRanges.fullRange,
-    Angle.fromDegrees(300.0)
-)
+class GBStandardServo(servoController: ServoControllerEx?, portNumber: Int) :
+    ServoBase(
+        servoController,
+        portNumber,
+        ServoConfigurationType.getStandardServoType(),
+        PwmRanges.fullRange,
+        Angle.fromDegrees(300.0),
+    )

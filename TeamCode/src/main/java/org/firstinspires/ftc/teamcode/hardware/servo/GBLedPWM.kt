@@ -11,19 +11,24 @@ import org.firstinspires.ftc.teamcode.utils.geometry.Angle
     flavor = ServoFlavor.CUSTOM,
     usPulseLower = 500.0,
     usPulseUpper = 2500.0,
-    xmlTag = "GbLedPWM"
+    xmlTag = "GbLedPWM",
 )
-@DeviceProperties(name = "GB RGB Indicator Light (PWM Controlled)", xmlTag = "GbLedPWM", defaultDevice = false)
+@DeviceProperties(
+    name = "GB RGB Indicator Light (PWM Controlled)",
+    xmlTag = "GbLedPWM",
+    defaultDevice = false,
+)
 class GBLedPWM(
     controller: ServoControllerEx,
-    portNumber: Int
-) : ServoBase(
-    controller,
-    portNumber,
-    ServoConfigurationType.getStandardServoType(),
-    PwmRanges.fullRange,
-    Angle.fromDegrees(350.0)
-) {
+    portNumber: Int,
+) :
+    ServoBase(
+        controller,
+        portNumber,
+        ServoConfigurationType.getStandardServoType(),
+        PwmRanges.fullRange,
+        Angle.fromDegrees(350.0),
+    ) {
     fun setColor(color: COLOR) {
         setPosition(color.pos)
     }

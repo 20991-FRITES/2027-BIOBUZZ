@@ -9,10 +9,11 @@ import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 
 @ServoType(flavor = ServoFlavor.CUSTOM, xmlTag = "gbProton")
 @DeviceProperties(name = "GB Proton Servo", xmlTag = "gbProton", defaultDevice = false)
-class GBProtonServo(controller: ServoControllerEx?, portNumber: Int) : ServoBase(
-    controller,
-    portNumber,
-    ServoConfigurationType.getStandardServoType(),
-    PwmRanges.defaultRange,
-    Angle.fromDegrees(189.0)
-)
+class GBProtonServo(controller: ServoControllerEx?, portNumber: Int) :
+    ServoBase(
+        controller,
+        portNumber,
+        ServoConfigurationType.getStandardServoType(),
+        PwmRanges.defaultRange,
+        Angle.fromDegrees(189.0),
+    )

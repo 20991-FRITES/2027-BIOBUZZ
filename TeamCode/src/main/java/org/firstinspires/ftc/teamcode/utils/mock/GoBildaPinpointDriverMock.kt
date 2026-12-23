@@ -1,26 +1,25 @@
-
 package org.firstinspires.ftc.teamcode.utils.mock
 
 import com.qualcomm.robotcore.hardware.Gamepad
 import com.qualcomm.robotcore.hardware.I2cDeviceSynchSimple
 import com.qualcomm.robotcore.hardware.configuration.annotations.DeviceProperties
 import com.qualcomm.robotcore.hardware.configuration.annotations.I2cDeviceType
+import kotlin.math.*
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D
 import org.firstinspires.ftc.teamcode.modules.sensor.GoBildaPinpointDriver
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
-import kotlin.math.*
 
 @I2cDeviceType
 @DeviceProperties(
     name = "goBILDA® Pinpoint Odometry Computer Mock",
     xmlTag = "goBILDAPinpointMock",
-    description = "goBILDA® Pinpoint Odometry Computer Mock"
+    description = "goBILDA® Pinpoint Odometry Computer Mock",
 )
 class GoBildaPinpointDriverMock(
     deviceClient: I2cDeviceSynchSimple,
-    deviceClientIsOwned: Boolean
+    deviceClientIsOwned: Boolean,
 ) : GoBildaPinpointDriver(deviceClient, deviceClientIsOwned) {
 
     var mockX = 0.0
@@ -34,22 +33,26 @@ class GoBildaPinpointDriverMock(
     var gamepadController: Gamepad? = null
 
     // Simulation configuration
-    var maxLinearSpeed = 2000.0       // mm/s
-    var maxAngularSpeed = 3.0          // rad/s
+    var maxLinearSpeed = 2000.0 // mm/s
+    var maxAngularSpeed = 3.0 // rad/s
 
-    var acceleration = 3000.0          // mm/s²
-    var angularAcceleration = 6.0      // rad/s²
+    var acceleration = 3000.0 // mm/s²
+    var angularAcceleration = 6.0 // rad/s²
 
     var deadZone = 0.05
 
     private var lastUpdateTime = 0L
 
     override fun getPosX(): Double = mockX
+
     override fun getPosY(): Double = mockY
+
     override fun getHeading(): Double = mockHeading
 
     override fun getVelX(): Double = mockVelX
+
     override fun getVelY(): Double = mockVelY
+
     override fun getHeadingVelocity(): Double = mockHeadingVelocity
 
     override fun getPosition(): Pose2D =
@@ -58,7 +61,7 @@ class GoBildaPinpointDriverMock(
             mockX,
             mockY,
             AngleUnit.RADIANS,
-            mockHeading
+            mockHeading,
         )
 
     override fun getVelocity(): Pose2D =
@@ -67,7 +70,7 @@ class GoBildaPinpointDriverMock(
             mockVelX,
             mockVelY,
             AngleUnit.RADIANS,
-            mockHeadingVelocity
+            mockHeadingVelocity,
         )
 
     override fun update() {
@@ -78,8 +81,7 @@ class GoBildaPinpointDriverMock(
             return
         }
 
-        val dt = ((now - lastUpdateTime) / 1e9)
-            .coerceIn(0.0, 0.1)
+        val dt = ((now - lastUpdateTime) / 1e9).coerceIn(0.0, 0.1)
 
         lastUpdateTime = now
 
@@ -96,7 +98,7 @@ class GoBildaPinpointDriverMock(
     private fun approach(
         current: Double,
         target: Double,
-        maxChange: Double
+        maxChange: Double,
     ): Double {
         return when {
             current < target -> min(current + maxChange, target)
@@ -126,33 +128,34 @@ class GoBildaPinpointDriverMock(
         val localVelForward = mockVelX
         val localVelStrafe = mockVelY
 
-        mockVelX = approach(
-            localVelForward,
-            targetForward,
-            acceleration * dt
-        )
+        mockVelX =
+            approach(
+                localVelForward,
+                targetForward,
+                acceleration * dt,
+            )
 
-        mockVelY = approach(
-            localVelStrafe,
-            targetStrafe,
-            acceleration * dt
-        )
+        mockVelY =
+            approach(
+                localVelStrafe,
+                targetStrafe,
+                acceleration * dt,
+            )
 
-        mockHeadingVelocity = approach(
-            mockHeadingVelocity,
-            targetRotation,
-            angularAcceleration * dt
-        )
+        mockHeadingVelocity =
+            approach(
+                mockHeadingVelocity,
+                targetRotation,
+                angularAcceleration * dt,
+            )
 
         // Convert robot-relative velocity to field-relative velocity
         val cosHeading = cos(mockHeading)
         val sinHeading = sin(mockHeading)
 
-        val fieldVelX =
-            mockVelX * cosHeading - mockVelY * sinHeading
+        val fieldVelX = mockVelX * cosHeading - mockVelY * sinHeading
 
-        val fieldVelY =
-            mockVelX * sinHeading + mockVelY * cosHeading
+        val fieldVelY = mockVelX * sinHeading + mockVelY * cosHeading
 
         // Integrate position
         mockX += fieldVelX * dt
@@ -162,8 +165,7 @@ class GoBildaPinpointDriverMock(
         mockHeading += mockHeadingVelocity * dt
 
         // Normalize heading to [-PI, PI]
-        mockHeading = ((mockHeading + PI) % (2 * PI) + 2 * PI) %
-                (2 * PI) - PI
+        mockHeading = ((mockHeading + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI
 
         TelemetryHandler.addData("MockX", mockX)
         TelemetryHandler.addData("MockY", mockY)

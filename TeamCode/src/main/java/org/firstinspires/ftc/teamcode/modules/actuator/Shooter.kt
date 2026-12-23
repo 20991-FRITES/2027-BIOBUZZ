@@ -31,9 +31,12 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         this.motor.direction = DcMotorSimple.Direction.FORWARD
         this.hoodServo.direction = Servo.Direction.FORWARD
 
-        this.motorPIDController = PIDFLControllerMotor(
-            motor, ShooterConfig.FLYWHEEL_MAX_VELOCITY, ShooterConfig.FLYWHEEL_PID
-        )
+        this.motorPIDController =
+            PIDFLControllerMotor(
+                motor,
+                ShooterConfig.FLYWHEEL_MAX_VELOCITY,
+                ShooterConfig.FLYWHEEL_PID,
+            )
     }
 
     override fun apply() {
@@ -48,10 +51,12 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         motor.power = motorPIDController.get(motorVel)
         hoodServo.setPosition(hoodPos)
         TelemetryHandler.addData(
-            "Shooter motor velocity/target", velocity().toString() + "/" + motorVel
+            "Shooter motor velocity/target",
+            velocity().toString() + "/" + motorVel,
         )
         TelemetryHandler.addData(
-            "Shooter hood position/target", hoodServo.getPosition().toString() + "/" + hoodPos
+            "Shooter hood position/target",
+            hoodServo.getPosition().toString() + "/" + hoodPos,
         )
     }
 
@@ -71,13 +76,13 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         motorTargetVelocity = value
     }
 
-    /** Sets the target position for the hood servo based on the desired exit angle.  */
+    /** Sets the target position for the hood servo based on the desired exit angle. */
     protected fun setHoodTargetExitAngle(exitAngle: Angle) {
         var exitAngle = exitAngle
-        if (exitAngle.toDegrees() > ShooterConfig.HOOD_RESET_ANGLE.toDegrees()) exitAngle =
-            ShooterConfig.HOOD_RESET_ANGLE
-        if (exitAngle.toDegrees() < ShooterConfig.HOOD_MIN_ANGLE.toDegrees()) exitAngle =
-            ShooterConfig.HOOD_MIN_ANGLE
+        if (exitAngle.toDegrees() > ShooterConfig.HOOD_RESET_ANGLE.toDegrees())
+            exitAngle = ShooterConfig.HOOD_RESET_ANGLE
+        if (exitAngle.toDegrees() < ShooterConfig.HOOD_MIN_ANGLE.toDegrees())
+            exitAngle = ShooterConfig.HOOD_MIN_ANGLE
 
         TelemetryHandler.addData("Target hood angle", exitAngle)
 
@@ -111,9 +116,12 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
     fun isReadyToShoot(): Boolean {
         // TODO: hoodServo.getPosition() is probably meaningless
         val hoodError = abs(hoodServo.getPosition() - hoodTargetPosition)
-        return isRunning && motorPIDController.isStableAtTarget(
-            ShooterConfig.FLYWHEEL_ERROR_MARGIN, ShooterConfig.FLYWHEEL_STABLE_THRESHOLD
-        ) && hoodError <= ShooterConfig.HOOD_ERROR_MARGIN
+        return isRunning &&
+            motorPIDController.isStableAtTarget(
+                ShooterConfig.FLYWHEEL_ERROR_MARGIN,
+                ShooterConfig.FLYWHEEL_STABLE_THRESHOLD,
+            ) &&
+            hoodError <= ShooterConfig.HOOD_ERROR_MARGIN
     }
 
     protected fun computeVelocity(horizontalShootingDistance: Distance): Double {

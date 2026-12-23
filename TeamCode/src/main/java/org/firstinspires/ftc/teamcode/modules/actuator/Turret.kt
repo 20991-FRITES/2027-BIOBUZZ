@@ -2,33 +2,38 @@ package org.firstinspires.ftc.teamcode.modules.actuator
 
 import com.qualcomm.robotcore.hardware.AnalogInput
 import org.firstinspires.ftc.teamcode.config.TurretConfig
-import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini
+import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 
 class Turret(
     val servo1: AxonMini,
     val servo2: AxonMini,
     val servo1encoder: AnalogInput,
-    val servo2encoder: AnalogInput
+    val servo2encoder: AnalogInput,
 ) : RobotActuatorModule {
     public var targetAngle: Angle = Angle.fromDegrees(0.0)
-    private var relativeAngle: Angle = Angle.fromDegrees(0.0) // angle from 0, in [minBound, maxBound]
+    private var relativeAngle: Angle =
+        Angle.fromDegrees(0.0) // angle from 0, in [minBound, maxBound]
 
     override fun apply() {
         val maxTravel = 180.0 + TurretConfig.MAX_OVERFLOW.toDegrees()
         val current = relativeAngle.toUnnormalizedDegrees()
 
         // Normalize requested orientation to [0, 360)
-        val desired = targetAngle.normalize(
-            Angle.fromDegrees(0.0),
-            Angle.fromDegrees(360.0)
-        ).toDegrees()
+        val desired =
+            targetAngle
+                .normalize(
+                    Angle.fromDegrees(0.0),
+                    Angle.fromDegrees(360.0),
+                )
+                .toDegrees()
 
         // All possible positions (2)
-        val candidates = listOf(
-            desired,
-            desired - 360.0
-        )
+        val candidates =
+            listOf(
+                desired,
+                desired - 360.0,
+            )
 
         // Remove unreachable positions (?)
         val reachable = candidates.filter {
@@ -63,8 +68,8 @@ class Turret(
     }
 
     fun powerOffServos() {
-        servo1.setPwmDisable();
-        servo2.setPwmDisable();
+        servo1.setPwmDisable()
+        servo2.setPwmDisable()
     }
 
     override fun getCurrentState(): HashMap<String?, in Any> {

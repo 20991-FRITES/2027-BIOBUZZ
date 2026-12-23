@@ -5,7 +5,8 @@ import org.firstinspires.ftc.teamcode.config.IntakeConfig
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 
 class Intake(val motor1: DcMotor, val motor2: DcMotor) : RobotActuatorModule {
-    var state = RobotActuatorModule.MotorState.OFF;
+    var state = RobotActuatorModule.MotorState.OFF
+
     override fun apply() {
         var motorTargetPower = 0.0
         if (state.isOn) {
@@ -22,15 +23,15 @@ class Intake(val motor1: DcMotor, val motor2: DcMotor) : RobotActuatorModule {
     }
 
     fun on() {
-        state = RobotActuatorModule.MotorState.ON;
+        state = RobotActuatorModule.MotorState.ON
     }
 
     fun off() {
-        state = RobotActuatorModule.MotorState.OFF;
+        state = RobotActuatorModule.MotorState.OFF
     }
 
     fun reverse() {
-        state = RobotActuatorModule.MotorState.REVERSED;
+        state = RobotActuatorModule.MotorState.REVERSED
     }
 
     override fun getCurrentState(): HashMap<String?, in Any> {

@@ -11,7 +11,7 @@ open class ServoBase(
     portNumber: Int,
     servoType: ServoConfigurationType,
     pwmRange: PwmRange?,
-    range: Angle
+    range: Angle,
 ) : ServoImplEx(servoController, portNumber, servoType) {
     private val range: Angle
 

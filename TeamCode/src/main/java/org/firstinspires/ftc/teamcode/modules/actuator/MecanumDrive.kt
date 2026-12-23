@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode.modules.actuator
 
 import com.qualcomm.robotcore.hardware.DcMotor
-import org.firstinspires.ftc.teamcode.config.MovementConfig
-import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import kotlin.math.abs
 import kotlin.math.max
+import org.firstinspires.ftc.teamcode.config.MovementConfig
+import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 
 class MecanumDrive(
     private val frontLeft: DcMotor,
@@ -66,10 +66,11 @@ class MecanumDrive(
         backRightPower = 0.0
     }
 
-    override fun getCurrentState(): HashMap<String?, Any?> = hashMapOf(
-        "frontLeftPower" to frontLeft.power,
-        "frontRightPower" to frontRight.power,
-        "backLeftPower" to backLeft.power,
-        "backRightPower" to backRight.power,
-    )
+    override fun getCurrentState(): HashMap<String?, Any?> =
+        hashMapOf(
+            "frontLeftPower" to frontLeft.power,
+            "frontRightPower" to frontRight.power,
+            "backLeftPower" to backLeft.power,
+            "backRightPower" to backRight.power,
+        )
 }
