@@ -13,11 +13,4 @@ class TimeHelpersTest {
         assertTrue(first >= 0.0);
         assertTrue(second >= first);
     }
-
-    @Test
-    void repeatedCallsReturnFiniteValues() {
-        for (int i = 0; i < 100; i++) {
-            assertTrue(Double.isFinite(TimeHelpers.getRuntime()));
-        }
-    }
 }

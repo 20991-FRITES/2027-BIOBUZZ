@@ -79,9 +79,9 @@ class AngleTest {
 
     @Test
     void tanMatchesJavaMathForArbitraryAngle() {
-        Angle angle = Angle.fromDegrees(45.0);
+        Angle angle = Angle.fromDegrees(32.0);
 
-        assertEquals(Math.tan(Math.toRadians(45.0)), angle.tan(), EPSILON);
+        assertEquals(Math.tan(Math.toRadians(32.0)), angle.tan(), EPSILON);
     }
 
     @Test
@@ -127,8 +127,8 @@ class AngleTest {
 
     @Test
     void comparisonMethodsUseUnnormalizedValues() {
-        Angle minusOne = Angle.fromDegrees(-1.0);
-        Angle plusOne = Angle.fromDegrees(1.0);
+        Angle minusOne = Angle.fromDegrees(-270.0);
+        Angle plusOne = Angle.fromDegrees(45.0);
 
         assertTrue(minusOne.leq(plusOne));
         assertTrue(minusOne.leq(minusOne));
