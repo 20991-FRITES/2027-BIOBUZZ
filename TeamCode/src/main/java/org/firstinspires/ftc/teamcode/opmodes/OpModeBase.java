@@ -3,10 +3,12 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HardwareConfig;
+import org.firstinspires.ftc.teamcode.hardware.servo.AxonMini;
 import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo;
 import org.firstinspires.ftc.teamcode.logic.Movement;
 import org.firstinspires.ftc.teamcode.logic.ShotCalculator;
@@ -16,9 +18,12 @@ import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.modules.actuator.Intake;
 import org.firstinspires.ftc.teamcode.modules.actuator.Shooter;
 import org.firstinspires.ftc.teamcode.modules.actuator.Transfer;
+import org.firstinspires.ftc.teamcode.modules.actuator.Turret;
 import org.firstinspires.ftc.teamcode.modules.sensor.GamepadController;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
+import org.firstinspires.ftc.teamcode.utils.mock.AnalogAxonInputMock;
+import org.firstinspires.ftc.teamcode.utils.mock.AxonMiniMock;
 
 public abstract class OpModeBase extends LinearOpMode {
     protected ElapsedTime runtime;
@@ -41,6 +46,7 @@ public abstract class OpModeBase extends LinearOpMode {
     protected Intake intake;
 
     protected GamepadController gamepadController;
+    protected Turret turret;
 
     public OpModeBase(Team team, boolean useFarStartPose, boolean shouldResetPose) {
         this.team = team;
@@ -93,10 +99,24 @@ public abstract class OpModeBase extends LinearOpMode {
         this.shotHandler = new ShotHandler(transfer);
 
         DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, HardwareConfig.SHOOTER_MOTOR_ID);
-        GBStandardServo hoodServo = hardwareMap.<GBStandardServo>get(
-            GBStandardServo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID
-        );
+        GBStandardServo hoodServo =
+            hardwareMap.get(GBStandardServo.class, HardwareConfig.SHOOTER_HOOD_SERVO_ID);
         shooter = new Shooter(shooterMotor, hoodServo);
+
+        AxonMini turret1 = hardwareMap.get(AxonMini.class, HardwareConfig.TURRET_SERVO_1_ID);
+        AxonMini turret2 = hardwareMap.get(AxonMini.class, HardwareConfig.TURRET_SERVO_2_ID);
+
+        AnalogInput turretEncoder1 =
+            hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_1_ENCODER_ID);
+        AnalogInput turretEncoder2 =
+            hardwareMap.get(AnalogInput.class, HardwareConfig.TURRET_SERVO_2_ENCODER_ID);
+
+        if (turretEncoder1 instanceof AnalogAxonInputMock && turret1 instanceof AxonMiniMock) {
+            ((AxonMiniMock) turret1).associateMockEncoder((AnalogAxonInputMock) turretEncoder1);
+            ((AxonMiniMock) turret2).associateMockEncoder((AnalogAxonInputMock) turretEncoder2);
+        }
+
+        turret = new Turret(turret1, turret2, turretEncoder1, turretEncoder2);
     }
 
     protected void runStart() {
@@ -115,7 +135,7 @@ public abstract class OpModeBase extends LinearOpMode {
 
         gamepadController.update();
 
-        robotPosition.updatePose();
+        robotPosition.updatePose(turret.getRealAngle());
 
         shotCalculator.update();
         shooter.update(shotCalculator.getShotMagnitude(), shotCalculator.getHoodAngle());

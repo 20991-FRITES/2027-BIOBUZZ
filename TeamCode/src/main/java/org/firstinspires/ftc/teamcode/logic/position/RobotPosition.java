@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.config.HardwareConfig;
 import org.firstinspires.ftc.teamcode.logic.Team;
 import org.firstinspires.ftc.teamcode.logic.field.PlayingField;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
@@ -67,7 +68,9 @@ public class RobotPosition {
 
     public void stop() { limelightHandler.stop(); }
 
-    /** Resets the robot pose to the starting position. */
+    /**
+     * Resets the robot pose to the starting position.
+     */
     public void resetPose() {
         pose = PlayingField.startPose(color);
         previousPose = pose;
@@ -78,7 +81,7 @@ public class RobotPosition {
      * Updates the robot pose. This MUST be called each step to ensure the
      * information is up-to-date.
      */
-    public void updatePose() {
+    public void updatePose(Angle turretOrientation) {
         previousPose = pose;
         previousPoseTimeSec = poseTimeSec;
 
@@ -105,7 +108,7 @@ public class RobotPosition {
 
         TelemetryHandler.addData("Odometry displacement", odometryDelta.toString());
         TelemetryHandler.addData("Computed pose", pose.toString());
-        renderFieldOverlayInDashboard(pose);
+        renderFieldOverlayInDashboard(pose, turretOrientation);
     }
 
     /// Gets the current robot pose as a Pose2D
@@ -145,23 +148,50 @@ public class RobotPosition {
 
     public LimelightHandler getLimelightHandler() { return limelightHandler; }
 
-    public static void renderFieldOverlayInDashboard(Pose2D pose) {
+    public static void renderFieldOverlayInDashboard(Pose2D pose, Angle turretAngle) {
         TelemetryPacket packet = new TelemetryPacket();
 
         packet.fieldOverlay().drawImage("/images/field.png", 0, 0, 144, 144);
 
+        // Robot position
+        double robotX = pose.getY().toInches() - 72;
+        double robotY = 72 - pose.getX().toInches();
+
+        // Robot heading
         Angle heading = pose.getHeading().subtract(Angle.fromDegrees(90));
-        double robotXInches = pose.getY().toInches() - 72;
-        double robotYInches = 72 - pose.getX().toInches();
 
-        double lineLength = 8;
-        double endXInches = robotXInches + lineLength * heading.cos();
-        double endYInches = robotYInches + lineLength * heading.sin();
+        // Robot dimensions
+        double length = HardwareConfig.ROBOT_SIZE.getX().toInches();
+        double width = HardwareConfig.ROBOT_SIZE.getY().toInches();
 
-        packet.fieldOverlay().setStroke("red").strokeCircle(robotXInches, robotYInches, 4);
-        packet.fieldOverlay().setStroke("green").strokeLine(
-            robotXInches, robotYInches, endXInches, endYInches
+        // Draw robot rectangle
+        packet.fieldOverlay().setStroke("red").setStrokeWidth(2).strokeRect(
+            robotX - length / 2, robotY - width / 2, length, width
         );
+
+        // Robot heading arrow
+        double robotArrowLength = 12;
+
+        double robotEndX = robotX + robotArrowLength * heading.cos();
+        double robotEndY = robotY + robotArrowLength * heading.sin();
+
+        packet.fieldOverlay().setStroke("green").setStrokeWidth(3).strokeLine(
+            robotX, robotY, robotEndX, robotEndY
+        );
+
+        // Turret absolute heading
+        Angle absoluteTurretHeading = heading.add(turretAngle);
+
+        double turretEndX = robotX + 12 * absoluteTurretHeading.cos();
+        double turretEndY = robotY + 12 * absoluteTurretHeading.sin();
+
+        // Turret
+        packet.fieldOverlay().setStroke("blue").setStrokeWidth(2).strokeCircle(robotX, robotY, 2.5);
+
+        packet.fieldOverlay().setStroke("blue").setStrokeWidth(3).strokeLine(
+            robotX, robotY, turretEndX, turretEndY
+        );
+
         FtcDashboard.getInstance().sendTelemetryPacket(packet);
     }
 }

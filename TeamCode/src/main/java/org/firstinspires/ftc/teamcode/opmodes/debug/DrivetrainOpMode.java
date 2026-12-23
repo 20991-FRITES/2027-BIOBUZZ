@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.logic.Team;
 import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
+import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 
 @SuppressWarnings("unused")
 @TeleOp(
@@ -57,7 +58,7 @@ public class DrivetrainOpMode extends LinearOpMode {
     }
 
     private void runStep() {
-        robotPosition.updatePose();
+        robotPosition.updatePose(Angle.fromDegrees(0));
         shotCalculator.update();
         move.reloadPIDFCoefficients();
         TelemetryHandler.update();

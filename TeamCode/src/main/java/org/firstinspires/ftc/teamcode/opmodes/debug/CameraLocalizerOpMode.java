@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.logic.position.LimelightHandler;
 import org.firstinspires.ftc.teamcode.logic.position.RobotPosition;
 import org.firstinspires.ftc.teamcode.opmodes.GroupConstants;
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler;
+import org.firstinspires.ftc.teamcode.utils.geometry.Angle;
 import org.firstinspires.ftc.teamcode.utils.geometry.Pose2D;
 
 @SuppressWarnings("unused")
@@ -33,7 +34,7 @@ public class CameraLocalizerOpMode extends LinearOpMode {
         while (opModeIsActive()) {
             if (limelightHandler.update()) {
                 Pose2D pose = limelightHandler.getLastKnownPose();
-                RobotPosition.renderFieldOverlayInDashboard(pose);
+                RobotPosition.renderFieldOverlayInDashboard(pose, Angle.fromDegrees(45));
                 TelemetryHandler.addLine("--- Last Known Pose: ---");
                 TelemetryHandler.addData("X (mm)", pose.getX(DistanceUnit.MM));
                 TelemetryHandler.addData("Y (mm)", pose.getY(DistanceUnit.MM));
