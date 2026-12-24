@@ -5,7 +5,7 @@
 </div>
 <br>
 
-[![Build & Check](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml/badge.svg)](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml)
+[![Build & Check](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml/badge.svg)](https://github.com/20991-FRITES/2627-BIOBUZZ/actions/workflows/build-check.yaml) [![Test](https://github.com/20991-FRITES/2027-BIOBUZZ/actions/workflows/test.yaml/badge.svg)](https://github.com/20991-FRITES/2027-BIOBUZZ/actions/workflows/test.yaml)
 
 ## Welcome !
 
