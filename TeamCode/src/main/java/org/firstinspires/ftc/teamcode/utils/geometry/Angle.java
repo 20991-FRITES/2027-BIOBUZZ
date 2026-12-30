@@ -83,7 +83,7 @@ public class Angle {
     /// The absolute value of this Angle
     public Angle abs() { return fromRadians(Math.abs(toUnnormalizedRadians())); }
 
-    /// Normalizes this Angle to the range [min, max)
+    /// Normalizes this Angle to the range `[min, max)` using a period of `max - min`.
     public Angle normalize(Angle min, Angle max) {
         double minimum = min.toUnnormalizedRadians();
         double maximum = max.toUnnormalizedRadians();

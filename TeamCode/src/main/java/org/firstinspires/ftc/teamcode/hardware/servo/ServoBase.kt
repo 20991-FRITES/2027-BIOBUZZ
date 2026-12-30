@@ -11,18 +11,17 @@ open class ServoBase(
     portNumber: Int,
     servoType: ServoConfigurationType,
     pwmRange: PwmRange?,
-    range: Angle,
+    open val range: Angle,
 ) : ServoImplEx(servoController, portNumber, servoType) {
-    private val range: Angle
 
     init {
         this.setPwmRange(pwmRange)
-        this.range = range
     }
 
-    open fun setPosition(angle: Angle) {
+    /** Rotates the servo to the given angle, interpolating between angles `0` and `range` */
+    open fun setAngle(angle: Angle) {
         val normalized = angle.normalize(Angle.fromDegrees(0.0), Angle.fromDegrees(360.0))
-        val ratio = Math.clamp(normalized.ratio(range), 0.0, 1.0)
+        val ratio = normalized.ratio(range).coerceIn(0.0, 1.0)
         super.setPosition(ratio)
     }
 }

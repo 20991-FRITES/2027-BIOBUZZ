@@ -141,7 +141,7 @@ public abstract class OpModeBase extends LinearOpMode {
 
         gamepadController.update();
 
-        robotPosition.updatePose(turret.getRealAngle());
+        robotPosition.updatePose(turret.getCurrentAngle());
 
         shotCalculator.update();
         shooter.update(shotCalculator.getShotMagnitude(), shotCalculator.getHoodAngle());

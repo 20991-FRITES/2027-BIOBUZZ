@@ -210,7 +210,7 @@ public class TurretOpMode extends LinearOpMode {
 
         TelemetryPacket packet = new TelemetryPacket(false);
 
-        drawTurret(packet, turret.getRealAngle().toDegrees(), turretAngle.toDegrees());
+        drawTurret(packet, turret.getCurrentAngle().toDegrees(), turretAngle.toDegrees());
 
         FtcDashboard.getInstance().sendTelemetryPacket(packet);
 

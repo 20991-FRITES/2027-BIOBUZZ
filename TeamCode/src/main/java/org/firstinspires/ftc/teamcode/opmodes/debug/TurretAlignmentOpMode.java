@@ -80,7 +80,7 @@ public class TurretAlignmentOpMode extends LinearOpMode {
 
         // Circular avg
         for (int i = 0; i < readings; i++) {
-            double radians = turret.getRealAngle().toRadians();
+            double radians = turret.getCurrentAngle().toRadians();
 
             sinSum += Math.sin(radians);
             cosSum += Math.cos(radians);
@@ -116,7 +116,7 @@ public class TurretAlignmentOpMode extends LinearOpMode {
         TelemetryHandler.addLine("====================");
 
         if (!alignmentConfirmed) {
-            turretOffset = turret.getRealAngle().subtract(startEncoderAngle);
+            turretOffset = turret.getCurrentAngle().subtract(startEncoderAngle);
 
             if (gamepadController.isPressed(GamepadController.Button.X)) {
                 turretOffset = getPreciseTurretPosition(25).subtract(startEncoderAngle);

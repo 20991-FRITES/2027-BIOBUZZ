@@ -27,7 +27,7 @@ public class RobotLocalizerDebugger extends OpModeBase {
         runStart();
 
         while (opModeIsActive()) {
-            robotPosition.updatePose(turret.getRealAngle());
+            robotPosition.updatePose(turret.getCurrentAngle());
 
             TelemetryHandler.addData("Pose", robotPosition.getPose().toString());
             TelemetryHandler.addData("Localizer Pose", localizer.getPose().toString());

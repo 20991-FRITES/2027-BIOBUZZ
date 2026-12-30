@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.Servo
-import kotlin.math.abs
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.config.ShooterConfig
 import org.firstinspires.ftc.teamcode.hardware.servo.GBStandardServo
@@ -12,6 +11,7 @@ import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.pidfl.PIDFLControllerMotor
+import kotlin.math.abs
 
 open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStandardServo) :
     RobotActuatorModule {
@@ -87,7 +87,7 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         TelemetryHandler.addData("Target hood angle", exitAngle)
 
         val delta = ShooterConfig.HOOD_RESET_ANGLE.subtract(exitAngle)
-        val range = ShooterConfig.HOOD_SERVO_RANGE.multiply(ShooterConfig.SERVO_TO_HOOD_RATIO)
+        val range = hoodServo.range.multiply(ShooterConfig.SERVO_TO_HOOD_RATIO)
         val target = ShooterConfig.HOOD_RESET_POSITION - delta.ratio(range)
         require(target in 0.0..1.0) { "Illegal hood position: $target for exit angle: $exitAngle" }
 
@@ -141,7 +141,7 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
         // 1.179 m=0.7166650811379262=1100.0
     }
 
-    override fun getCurrentState(): java.util.HashMap<String?, in Any>? {
+    override fun getCurrentState(): java.util.HashMap<String?, in Any> {
         val state = java.util.HashMap<String?, Any?>()
         state["motorTargetVelocity"] = motorTargetVelocity
         state["hoodTargetPosition"] = hoodTargetPosition

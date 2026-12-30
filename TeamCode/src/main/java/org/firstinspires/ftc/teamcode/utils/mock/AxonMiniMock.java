@@ -41,8 +41,8 @@ public class AxonMiniMock extends AxonMini {
     }
 
     @Override
-    public void setPosition(Angle angle) {
-        super.setPosition(angle);
+    public void setAngle(Angle angle) {
+        super.setAngle(angle);
         forwardEncoderPosition(angle);
     }
 }

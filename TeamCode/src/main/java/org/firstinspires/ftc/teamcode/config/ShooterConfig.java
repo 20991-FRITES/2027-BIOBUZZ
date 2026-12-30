@@ -14,8 +14,6 @@ public class ShooterConfig {
     public static double FLYWHEEL_MAX_VELOCITY = 2450.0;
 
     public static double SERVO_TO_HOOD_RATIO = 21.0 / 140.0;
-    public static Angle HOOD_SERVO_RANGE =
-        Angle.fromDegrees(270); // TODO: change to 300° when full range servo
 
     public static double HOOD_RESET_POSITION = 1.0;
     public static Angle HOOD_RESET_ANGLE = Angle.fromDegrees(80.67);

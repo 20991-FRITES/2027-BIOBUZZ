@@ -116,7 +116,7 @@ open class ManualOpMode : OpModeBase {
             val threshold = Angle.fromDegrees(15.0)
             val angle = robotPosition.getPosition().angleTo(shotCalculator.targetGoalPos())
             val angleDiff = angle.subtract(robotPosition.getHeading())
-            if (!angleDiff.abs().leq(threshold)) // TODO: broken logic
+            if (angleDiff.abs().geq(threshold)) // TODO: broken logic
              allowedToShoot = false
         }
 
