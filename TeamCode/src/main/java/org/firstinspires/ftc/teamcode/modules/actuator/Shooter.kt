@@ -11,7 +11,6 @@ import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
 import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.pidfl.PIDFLControllerMotor
-import kotlin.math.abs
 
 open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStandardServo) :
     RobotActuatorModule {
@@ -114,14 +113,11 @@ open class Shooter(private val motor: DcMotorEx, private val hoodServo: GBStanda
     }
 
     fun isReadyToShoot(): Boolean {
-        // TODO: hoodServo.getPosition() is probably meaningless
-        val hoodError = abs(hoodServo.getPosition() - hoodTargetPosition)
         return isRunning &&
             motorPIDController.isStableAtTarget(
                 ShooterConfig.FLYWHEEL_ERROR_MARGIN,
                 ShooterConfig.FLYWHEEL_STABLE_THRESHOLD,
-            ) &&
-            hoodError <= ShooterConfig.HOOD_ERROR_MARGIN
+            )
     }
 
     protected fun computeVelocity(horizontalShootingDistance: Distance): Double {
