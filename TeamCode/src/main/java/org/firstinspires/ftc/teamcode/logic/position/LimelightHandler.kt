@@ -5,15 +5,16 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult
 import com.qualcomm.hardware.limelightvision.Limelight3A
 import com.qualcomm.robotcore.hardware.HardwareMap
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
+import org.firstinspires.ftc.teamcode.config.FieldConfig
 import org.firstinspires.ftc.teamcode.config.HardwareConfig
 import org.firstinspires.ftc.teamcode.config.LimelightConfig
 import org.firstinspires.ftc.teamcode.logic.field.PlayingField
 import org.firstinspires.ftc.teamcode.utils.TelemetryHandler
 import org.firstinspires.ftc.teamcode.utils.geometry.Angle
+import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.geometry.Pose2D
 import org.firstinspires.ftc.teamcode.utils.geometry.Position2D
 import org.firstinspires.ftc.teamcode.utils.geometry.Vector2D
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -90,13 +91,25 @@ class LimelightHandler(hardwareMap: HardwareMap) {
         var tagCount = 0
         for (tag in tags) {
             val rawPose = tag.robotPoseFieldSpace
-
-            if (abs(rawPose.orientation.getPitch(AngleUnit.DEGREES)) > 5) {
-                continue
-            }
-
             val pose = Pose2D.fromNavigationPose3D(rawPose)
-            computedPos = computedPos.add(pose.position.subtract(Position2D()))
+
+            // Rotate the pose to compensate if the tag is not straight
+            val tagPitch = Angle.fromDegrees(rawPose.orientation.getPitch(AngleUnit.DEGREES))
+            val pivotOffset = FieldConfig.FIELD_SIZE.halve()
+            val zRel =
+                Distance(rawPose.position.unit, rawPose.position.z)
+                    .subtract(FieldConfig.GOAL_PIVOT_HEIGHT)
+            val adjustedY =
+                Position2D(
+                        pose.y.subtract(pivotOffset),
+                        zRel,
+                    )
+                    .rotateAroundOrigin(tagPitch.negate()) // origin is the pivot point
+                    .x
+                    .add(pivotOffset)
+            val adjustedPos = Position2D(pose.x, adjustedY)
+            computedPos = computedPos.add(adjustedPos.subtract(Position2D()))
+
             val headingRad = pose.getHeading(AngleUnit.RADIANS)
             sumSin += sin(headingRad)
             sumCos += cos(headingRad)

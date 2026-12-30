@@ -22,6 +22,7 @@ public class FieldConfig {
         Angle.fromDegrees(-90)
     );
     public static Angle GOAL_NORMAL_ANGLE = Angle.fromDegrees(30);
+    public static Distance GOAL_PIVOT_HEIGHT = Distance.fromCentimeters(111.65);
 
     public static Pose2D RED_START_POSE = new Pose2D(
         TILE_SIZE.multiply(2).add(HardwareConfig.ROBOT_SIZE.getY().halve()),
