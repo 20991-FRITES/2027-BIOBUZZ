@@ -4,6 +4,9 @@ import com.acmerobotics.dashboard.FtcDashboard
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult
 import com.qualcomm.hardware.limelightvision.Limelight3A
 import com.qualcomm.robotcore.hardware.HardwareMap
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.teamcode.config.FieldConfig
 import org.firstinspires.ftc.teamcode.config.HardwareConfig
@@ -15,9 +18,6 @@ import org.firstinspires.ftc.teamcode.utils.geometry.Distance
 import org.firstinspires.ftc.teamcode.utils.geometry.Pose2D
 import org.firstinspires.ftc.teamcode.utils.geometry.Position2D
 import org.firstinspires.ftc.teamcode.utils.geometry.Vector2D
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
 
 class LimelightHandler(hardwareMap: HardwareMap) {
     private val dashboard: FtcDashboard = FtcDashboard.getInstance()
