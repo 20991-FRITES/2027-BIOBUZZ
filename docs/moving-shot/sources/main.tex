@@ -6,12 +6,13 @@
 \usepackage{lmodern}
 \usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=2.5cm,right=2.5cm,marginparwidth=1.75cm]{geometry}
 \usepackage{amsmath}
+\usepackage{float}
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 \usepackage{enumitem}
 \usepackage{amssymb}
 \usepackage{titlesec}
 \usepackage{mathtools}
-\usepackage{float}
+\usepackage{comment}
 \usepackage{cancel}
 \usepackage{tikz}
 \usepackage{blindtext}
@@ -47,9 +48,9 @@
 
 
 
-\title{Shooting while moving for an FTC Decode robot}
+\title{Shooting while moving for an FTC BioBuzz robot}
 \author{Thibault Monnier \textendash{} Team FRITES 20991}
-\date{February 2026}
+\date{January 1st, 2027}
 
 \begin{document}
 
@@ -57,24 +58,27 @@
 
 \chapter{Introduction}
 
-In the 2025--26 Decode season of the FIRST Tech Challenge, robots have to shoot
-``Artifacts'' --- which are 12.5~centimeter balls --- into a goal located 1.4 meters
+In the 2026--27 BioBuzz season of the FIRST Tech Challenge, robots have to shoot
+``Pollen'' --- which are 7.1~centimeter balls --- into a goal located 1.5 meters
 above the ground. While shooting from a stationary position can already prove
-challenging, some teams wish to save time by shooting while moving.
+challenging, some teams wish to save time by shooting while their robot is moving.
 
 This article aims to explain the calculations that make this possible, to allow
 as many teams as possible to implement it. It does not contain any
 implementation details, but provides the formulas that can be used.
 
-If you want to skip the calculations and go straight to the final result, see~\ref{sec:final_result}.
+The calculations assume your robot has a variable angle hood with \textit{sufficient} range (you should aim to be able to reach about $60^\circ$ to $80^\circ$ exit angle, although it depends on your exact design). They also assume you can adjust your flywheel speed in real time. A turreted shooter is highly recommended.
+
+If you want to skip the calculations and go straight to the final result, see Chapter~\ref{chap:final_result}.
 
 \bigskip
 
 \textbf{Disclaimer:} If you are having trouble achieving sufficient precision when shooting from a stationary position, you should probably not consider this approach. Not all physical parameters can be taken into account, which \textit{will} result in a loss of precision.
-In particular, this text assumes no air friction, because it is difficult to model and has a minimal impact on the trajectories (from what we have observed, at least).
+In particular, this text assumes no air friction, because it is difficult to model and has a minimal impact on the trajectories (from what we have observed, at least). Furthermore, it requires good control over the physical parameters of your shooter (consistent shooting angle, speed, etc).
 
 
-\chapter{Calculations}
+
+\chapter{Trajectory Calculations}
 
 In the following, we use
 \href{https://en.wikipedia.org/wiki/Angle#Signed_angles}{oriented angles}. We use $(r, \theta)$ for \href{https://en.wikipedia.org/wiki/Polar_coordinate_system}{polar coordinates}, and $\begin{pmatrix}
@@ -98,6 +102,7 @@ has angle $\varphi$.
 \begin{figure}[H]
 	\centering
 	\begin{tikzpicture}[
+			>=Latex,
 			scale=1.2,
 			vector/.style={->, thick},
 			velocity/.style={->, thick, blue},
@@ -162,8 +167,8 @@ simplify, we will assume no air friction.
 
 The following definitions will be essential:
 \begin{enumerate}[label={[\Alph*]}]
-	\item\label{def:speed} Speed is defined as the derivative of position with respect to time. $^{\href{https://en.wikipedia.org/wiki/Speed#Instantaneous_speed}{Wikipedia}}$
-	\item\label{def:accel} Acceleration is defined as the derivative of speed with respect to time, which is the second derivative of position with respect to time. $^{\href{https://en.wikipedia.org/wiki/Acceleration#Instantaneous_acceleration}{Wikipedia}}$
+	\item\label{def:speed} Velocity is defined as the derivative of position with respect to time (and speed is its magnitude). $^{\href{https://en.wikipedia.org/wiki/Velocity#Instantaneous_velocity}{Wikipedia}}$
+	\item\label{def:accel} Acceleration is defined as the derivative of velocity with respect to time, which is the second derivative of position with respect to time. $^{\href{https://en.wikipedia.org/wiki/Acceleration#Instantaneous_acceleration}{Wikipedia}}$
 \end{enumerate}
 
 \begin{figure}[H]
@@ -199,38 +204,47 @@ The following definitions will be essential:
 		% --- Displacement vector and components ---
 		\coordinate (P) at (\gx,\rh/2); % same y as R (horizontal projection)
 		\draw[vec] (R) -- (G) node[midway, above left, blue] {$\vec d$};
-		\draw[guide, blue] (R) -- (P) node[midway, below] {$\Delta x$};
-		\draw[guide, blue] (P) -- (G) node[midway, right] {$\Delta y$};
+		\draw[guide, blue] (R) -- (P) node[midway, above] {$\Delta x$};
+		\draw[guide, blue] (P) -- (G) node[midway, left] {$\Delta y$};
 		\pic [draw=blue, thick, angle radius=3mm] {right angle = R--P--G};
 
-		% --- Parabola with launch tangent angle alpha, passing through G ---
+		% --- Parabola with launch tangent angle, passing through G ---
 		\pgfmathsetmacro{\dx}{\gx-\rx}
 		\pgfmathsetmacro{\dy}{(\gh*0.75) - (\rh/2)}
-		\pgfmathsetmacro{\b}{tan(70)}
+		\pgfmathsetmacro{\b}{tan(64)}
 		\pgfmathsetmacro{\a}{(\dy - \b*\dx)/(\dx*\dx)}
 		\draw[traj,thick,->,domain=0:\dx,samples=120]
 		plot ({\rx+\x}, {\rh/2 + (\a*\x*\x + \b*\x)});
 		\pgfmathsetmacro{\tLab}{0.55*\dx}
 		\coordinate (Vt) at ({\rx+\tLab}, {\rh/2 + (\a*\tLab*\tLab + \b*\tLab)});
-		\node[above, red] at (Vt) {$b(t)$};
+		\node[above, red] at (Vt) {$\vec{b}(t)$};
 
-		% Launch vector
-		\def\L{1.75}
+		% --- Launch vector at R ---
+		\def\L{1.55}
 		\coordinate (T) at ({\rx+\L}, {\rh/2 + \b*\L});
 		\draw[vec, green!60!black, thick] (R) -- (T) node[midway, above left] {$\vec v$};
 
-		% Alpha (between horizontal and tangent)
-		\coordinate (Xdir) at (\rx+1, \rh/2);
+		% --- Horizontal dashed line through G (parallel to ground) ---
+		\coordinate (Gleft) at (\gx-1.8, \gh*0.75);
+		\coordinate (Gright) at (\gx+1.8, \gh*0.75);
+		\draw[guide] (Gleft) -- (Gright);
+
+		% --- Tangent to b(t) at G (same horizontal component \L as v) ---
+		\pgfmathsetmacro{\slopeG}{2*\a*\dx + \b}
+		\coordinate (TanG) at ({\gx + \L}, {\gh*0.75 + \L*\slopeG});
+		\draw[vec, green!60!black, thick] (G) -- (TanG) node[midway, below left] {$\vec w$};
+
+		% --- Theta at G (green, lower-right angle between w and horizontal) ---
 		\pic[
 			draw=green!60!black, thick,
-			text=green!60!black, thick,
-			"$\theta$",
+			text=green!60!black,
+			"$-\theta$",
 			angle radius=0.8cm,
-			angle eccentricity=1.2
-		] {angle = Xdir--R--T};
+			angle eccentricity=1.4
+		] {angle = TanG--G--Gright};
 
 	\end{tikzpicture}
-	\caption{\textit{Diagram of the shot. Side view on the plane passing through line $RT$ and perpendicular to the ground.}}
+	\caption{\textit{Diagram of the shot. Side view on the plane passing through line $RG$ and perpendicular to the ground.}}
 \end{figure}
 
 Once again, we consider the vectors as projected onto the plane.
@@ -238,10 +252,10 @@ Once again, we consider the vectors as projected onto the plane.
 Let $\vec d = \begin{pmatrix}
 		\Delta x \\
 		\Delta y
-	\end{pmatrix}$ be the (positive) distance between where the ball stops touching the robot and the point we are aiming for in the goal. Let $\vec{b}(t) = \begin{pmatrix}
+	\end{pmatrix}$ be the (positive) displacement vector between where the ball stops touching the robot and the point we are aiming for in the goal. Let $\vec{b}(t) = \begin{pmatrix}
 		x(t) \\
 		y(t)
-	\end{pmatrix}$ be the position of the ball with respect to time, and let $T$ be the total duration of the shot, such that $\vec{b}(T) = G$. Finally, let $\vec{v}$ be the velocity of the ball as it exits the shooter, and let $\theta = \arg \vec{v}$ be the vertical angle at which the ball is shot.
+	\end{pmatrix}$ be the position of the ball with respect to time, and let $T$ be the total duration of the shot, such that $\vec{b}(T) = G$. Let $\vec{w}$ be the velocity of the ball as it enters the goal, and let constant $-\theta = \arg \vec{w}$ be the desired angle of arrival of the ball in the goal (note that the $-$ sign is because of oriented angles). Finally, let $\vec{v}$ be the velocity of the ball as it exits the shooter.
 
 
 To simplify, we make the following assumptions:
@@ -256,73 +270,85 @@ To simplify, we make the following assumptions:
 
 \subsection{Calculating the trajectory \texorpdfstring{$\vec{b}(t)$}{b(t)}}
 
+By assumption, we know that the ball has a constant horizontal speed $(\vec{v})_x=x'(t)$ (by~\ref{def:speed}). By the standard linear speed formula ($v=\frac{d}{t}$), we know $(\vec{v})_x = \frac{\Delta x}{T}$. Thus,
+\[
+	\begin{aligned}
+	x(t) &= \int x'(t) \cdot dt \\
+	&= (\vec{v})_x t + x(0) \\
+	&= \frac{\Delta x}{T} \cdot t \quad \text{(by $x(0) = R_x = 0$)}
+	\end{aligned}
+\]
+
+
 We know the vertical acceleration of the ball is minus the
 \href{https://en.wikipedia.org/wiki/Gravitational_acceleration}{gravitational
 	acceleration $g$} which means that:
 \[
 	\begin{aligned}
-		               & \begin{cases}
-			                 y''(t) & = -g \quad \text{(by~\ref{def:accel})} \\
-			                 y'(t)  & = \int y''(t) \cdot dt                 \\
-		                 \end{cases} \\
-		\implies y'(t) & = \int -g \cdot dt                                     \\
-		               & = -gt + y'(0)                                          \\
-		\implies y(t)  & = \int \left(-gt + y'(0)\right) dt                     \\
-		               & = -\frac12 gt^2 + y'(0) t + y(0)                       \\
+	& \begin{cases}
+		y''(t) = -g \quad \text{(by~\ref{def:accel})} \\
+		y'(t) = \int y''(t) \cdot dt                  \\
+	\end{cases} \\
+	\implies y'(t) & = \int -g \cdot dt                               \\
+	& = -gt + y'(0)                                    \\
+	\implies y(t)  & = \int \left(-gt + y'(0)\right) \cdot dt               \\
+	& = -\frac12 gt^2 + y'(0) t + y(0)                  \\
+	& = -\frac{1}{2}gt^2 + y'(0) t  \quad \text{(by $y(0) = R_y = 0$)}
 	\end{aligned}
 \]
-Since we know that $y(0) = R_y = 0$, we can simply write $y(t) = -\frac{1}{2}gt^2 + y'(0) t$. Basic trigonometry tells us that $\vec{v}_y = \|\vec{v}\|\cdot \sin\theta$, and we know that the speed at $t=0$, which is $y'(0)$, must be equal to $\vec{v}_y$. Therefore, we can further simplify to $y(t) = -\frac{1}{2}gt^2 + \|\vec{v}\|\sin\theta \cdot t$.
 
-By assumption, we also know that the ball has a constant horizontal speed. Thus, the horizontal speed can be written as the constant $x'(t) = x'(0)$ (by~\ref{def:speed}) $\implies x(t) = x'(0)t + x(0)$. Furthermore, we once again know that $\vec{v}_x = \|\vec{v}\|\cdot \cos \theta$ should be equal to $x'(0)$, and that $x(0) = R_x = 0$. We can simply write $x(t) = \|\vec{v}\| \cos \theta \cdot t$.
+Then, we can use the $\theta$ constant by noticing that $y'(T) = -gT + y'(0)$ by the above intermediate calculation, but also
+\[
+	\begin{aligned}
+		y'(T) & = (\vec{w})_y                                                               \\
+		      & = \tan(\arg \vec{w}) \cdot (\vec{w})_x \quad \text{(by basic trigonometry)} \\
+		      & = \tan -\theta \cdot x'(T)                                                  \\
+		      & = -\tan\theta \cdot (\vec{v})_x                                             \\
+		      & = -\tan\theta \cdot \frac{\Delta x}{T}
+	\end{aligned}
+\]
+so $-gT + y'(0) = -\tan\theta \cdot \frac{\Delta x}{T}$, thus $y'(0) = gT - \tan\theta \cdot \frac{\Delta x}{T}$. We conclude that $y(t) = -\frac{1}{2}gt^2 + \left(gT - \tan\theta \cdot \frac{\Delta x}{T}\right)t$.
 
 Combining the two results, we get:
 \[
 	\vec{b}(t) = \begin{pmatrix}
-		\|\vec{v}\|\cos \theta \cdot t \\
-		-\frac{1}{2}gt^2 + \|\vec{v}\| \sin\theta \cdot t
+		\frac{\Delta x}{T} \cdot t \\
+		-\frac{1}{2}gt^2 + \left(gT - \tan\theta \cdot \frac{\Delta x}{T}\right)t
 	\end{pmatrix}
 \]
 
-\subsection{Calculating ball velocity \texorpdfstring{$\|\vec{v}\|$}{||v||}}
 
-Now that we expressed the position of the ball as a function of the shooting speed $\|\vec{v}\|$, let's solve for $\|\vec{v}\|$. We know that $\vec{b}(T) = G$, so:
+\subsection{Calculating horizontal ball speed \texorpdfstring{$(\vec{v})_x = \|\vec{v}_{ball}\|$}{v\_x = ||v\_ball||}}
+
+All that remains is brute-force calculations. Let's calculate $T$. Because $\vec{b}(T) = G$, we have
 \[
 	\begin{aligned}
-		\Delta x   & = \|\vec{v}\| \cos \theta \cdot T         \\
-		\implies T & = \dfrac{\Delta x}{\|\vec{v}\|\cos\theta} \\
+		\Delta y                 & = y(T)                                                                      \\
+		                         & = -\frac{1}{2}gT^2 + \left(gT - \tan\theta \cdot \frac{\Delta x}{T}\right)T \\
+		                         & = -\frac{1}{2}gT^2 + gT^2 - \tan\theta \cdot \Delta x                       \\
+		\implies \frac{1}{2}gT^2 & = \Delta y + \tan\theta \cdot \Delta x                                      \\
+		\implies T               & = \sqrt{2\cdot\frac{\Delta y + \tan\theta \cdot \Delta x}{g}}
 	\end{aligned}
 \]
-since if $\cos\theta = 0$, your shooter is going to have a hard time scoring anything anyway\ldots.
-
-Using $\vec{b}(T)=G$ again, we also have $\Delta y = -\frac{1}{2}gT^2 + \|\vec{v}\| \sin\theta \cdot T\implies \frac{1}{2}gT^2 - \|\vec{v}\| \sin\theta \cdot T + \Delta y = 0$. Recall the \href{https://en.wikipedia.org/wiki/Quadratic_formula}{quadratic formula}, which gives us the following solutions: $T = \frac{\|\vec{v}\|\sin\theta \pm \sqrt{\|\vec{v}\|^2\sin^2\theta - 2g\Delta y}}{g}$. Therefore, we can write:
+We can now use $(\vec{v})_x = \frac{\Delta x}{T}$ again to conclude
 \[
 	\begin{aligned}
-		\dfrac{\Delta x}{\|\vec{v}\|\cos\theta}                                                                    & = \frac{\|\vec{v}\|\sin\theta \pm \sqrt{\|\vec{v}\|^2\sin^2\theta - 2g\Delta y}}{g}                                                         \\
-		\implies \Delta x \cdot g                                                                                  & = \|\vec{v}\|^2 \sin\theta \cos\theta \pm \|\vec{v}\| \cos\theta \sqrt{\|\vec{v}\|^2\sin^2\theta - 2g\Delta y}                              \\
-		\implies \pm \|\vec{v}\| \cos\theta \sqrt{\|\vec{v}\|^2\sin^2\theta - 2g\Delta y}                          & = \|\vec{v}\|^2 \sin\theta \cos\theta-\Delta x\cdot g                                                                                       \\
-		\implies \|\vec{v}\|^2\cos^2\theta \cdot (\|\vec{v}\|^2\sin^2\theta - 2g\Delta y)                          & = {(\|\vec{v}\|^2 \sin\theta \cos\theta-\Delta x\cdot g)}^2                                                                                 \\
-		\implies \cancel{\|\vec{v}\|^4\cos^2\theta \sin^2\theta} - 2\xcancel{g}\Delta y \|\vec{v}\|^2 \cos^2\theta & = \cancel{\|\vec{v}\|^4 \sin^2\theta \cos^2\theta} - 2\Delta x \xcancel{g} \|\vec{v}\|^2 \sin\theta \cos\theta + \Delta x^2 g^{\xcancel{2}} \\
-		\implies  \|\vec{v}\|^2 (2\Delta x \sin\theta \cos\theta - 2\Delta y \cos^2\theta)                         & = \Delta x^2 g                                                                                                                              \\
-		\implies \|\vec{v}\|                                                                                       & = \sqrt{\frac{\Delta x^2 g}{2\Delta x \sin\theta \cos\theta - 2\Delta y \cos^2\theta}}                                                      \\
-		                                                                                                           & = \Delta x \sqrt{\frac{g}{2\cos\theta (\Delta x \sin\theta - \Delta y \cos\theta) }}
-	\end{aligned}
-\]
-
-\subsection{Calculating horizontal ball speed \texorpdfstring{$\vec{v}_x = \|\vec{v}_{ball}\|$}{v\_x = ||v\_ball||}}
-
-We are almost done. We now have $\|\vec{v}\|$, but we are looking to express the horizontal ball speed $\vec{v}_x = \|\vec{v}_{ball}\|$. Thankfully, we know that $\vec{v}_x = \|\vec{v}\| \cos\theta$ by basic trigonometry, so:
-\[
-	\begin{aligned}
-		\vec{v}_x          & = \Delta x \sqrt{\frac{g}{2\cos\theta (\Delta x \sin\theta - \Delta y \cos\theta) }} \cdot \cos\theta \\
-		\implies \vec{v}_x
-		                   & = \Delta x \sqrt{\frac{g}{\frac{2 (\Delta x \sin\theta - \Delta y \cos\theta)}{\cos\theta} }}         \\
-		\implies
-		\vec{v}_x          & = \Delta x \sqrt{\frac{g}{2 (\Delta x \tan\theta - \Delta y)}}
-		\quad \left(\text{since $\tan\theta = \frac{\sin\theta}{\cos\theta}$}\right)                                               \\
+		(\vec{v})_x & = \frac{\Delta x}{\sqrt{2\cdot\frac{\Delta y + \tan\theta \cdot \Delta x}{g}}} \\
 		\implies
 		\Aboxed{
-		\|\vec{v}_{ball}\| & = \Delta x \sqrt{\frac{g}{2 (\Delta x \tan\theta - \Delta y)}}
-		}
+			\|\vec{v}_{ball}\|        & = \Delta x \sqrt{\frac{g}{2( \Delta x \tan\theta + \Delta y)}}}
+	\end{aligned}
+\]
+
+
+\subsection{Calculating vertical ball speed \texorpdfstring{$(\vec{v})_y$}{v\_y}}
+
+While we are at it, we should calculate $(\vec{v})_y$, which will come in handy later on.
+\[
+	\begin{aligned}
+		{(\vec{v})}_y & = y'(0)                                                                            \\
+		              & = gT - \tan\theta \cdot \frac{\Delta x}{T}                                         \\
+		              & = g\cdot \frac{\Delta x}{\|\vec{v}_{ball}\|} - \tan\theta \cdot \|\vec{v}_{ball}\|
 	\end{aligned}
 \]
 
@@ -331,8 +357,7 @@ We are almost done. We now have $\|\vec{v}\|$, but we are looking to express the
 
 Since the robot is moving with velocity $\vec{v}_{robot}$ relative to the field and launches the ball with velocity $\vec{v}_{shoot}$ in its frame of reference, the resulting velocity of the ball in the field's frame of reference must be $\vec{v}_{ball} = \vec{v}_{robot} + \vec{v}_{shoot}$.
 
-Let $r$ be such that $\vec{v}_{ball} = (r,
-	\varphi)$, and let $s$ be such that $\vec{v}_{robot} = (s, 0) = \begin{pmatrix}
+Let $r = \|\vec{v}_{ball}\|$ such that $\vec{v}_{ball} = (r,\varphi)$, and let $s$ be such that $\vec{v}_{robot} = (s, 0) = \begin{pmatrix}
 		s \\
 		0
 	\end{pmatrix}$ (since $\vec{v}_{robot}$ has an angle of 0).
@@ -346,15 +371,15 @@ find the value of $\alpha$ such that $\vec{v}_{robot} + \vec{v}_{shoot}$ has an 
 \[
 	\begin{aligned}
 		\vec{v}_{shoot} & = \vec{v}_{ball}
-		-\vec{v}_{robot}                                                          \\
+		-\vec{v}_{robot}                                                       \\
 		                & = \begin{pmatrix}
 			                    {(\vec{v}_{ball})}_x - {(\vec{v}_{robot})}_x \\
 			                    {(\vec{v}_{ball})}_y - {(\vec{v}_{robot})}_y
-		                    \end{pmatrix} \\
+		                    \end{pmatrix}      \\
 		                & = \begin{pmatrix}
 			                    r \cdot \cos \varphi - s \cdot \cos 0 \\
 			                    r \cdot \sin \varphi - s \cdot \sin 0
-		                    \end{pmatrix} \quad \text{(by basic trigonometry)}    \\
+		                    \end{pmatrix} \quad \text{(by basic trigonometry)} \\
 		                & = \begin{pmatrix}
 			                    r \cdot \cos \varphi - s \\
 			                    r \cdot \sin \varphi
@@ -365,6 +390,7 @@ find the value of $\alpha$ such that $\vec{v}_{robot} + \vec{v}_{shoot}$ has an 
 \begin{figure}[H]
 	\centering
 	\begin{tikzpicture}[
+			>=Latex,
 			scale=1.2,
 			axis/.style={->, thick},
 			vec/.style={->, thick, green!60!black},
@@ -377,7 +403,7 @@ find the value of $\alpha$ such that $\vec{v}_{robot} + \vec{v}_{shoot}$ has an 
 		\draw[axis] (-0.5,0) -- (3.5,0) node[right] {$x$};
 		\draw[axis] (0,-0.5) -- (0,2.5) node[above] {$y$};
 
-		% Vector v_ball
+		% Vector v_shoot
 		\coordinate (V) at (2.5,1.5);
 		\draw[vec] (O) -- (V)
 		node[midway, above left] {$\vec{v}_{shoot}$};
@@ -398,7 +424,7 @@ find the value of $\alpha$ such that $\vec{v}_{robot} + \vec{v}_{shoot}$ has an 
 		] {angle = X--O--V};
 
 	\end{tikzpicture}
-	\caption{\textit{Decomposition of the ball velocity into its horizontal and vertical components.}}
+	\caption{\textit{Decomposition of the shooting velocity.}}
 \end{figure}
 
 Therefore, we are done:
@@ -410,52 +436,211 @@ Therefore, we are done:
 
 \subsection{Shooting speed \texorpdfstring{$\|\vec{v}_{shoot}\|$}{||v\_shoot||}}
 
-Now that we know the horizontal speed of the ball, we can calculate the horizontal shooting speed $\|\vec{v}_{shoot}\|$. Reusing the previous calculation, we found that $\vec{v}_{shoot} = \begin{pmatrix}
+Because we know the horizontal speed of the ball, we can calculate the horizontal shooting speed $\|\vec{v}_{shoot}\|$. Reusing the previous calculation, we found that $\vec{v}_{shoot} = \begin{pmatrix}
 		r \cdot \cos \varphi - s \\
 		r \cdot \sin \varphi
 	\end{pmatrix}$. Thus, the Pythagorean theorem gives us:
 \[
 	\begin{aligned}
-		\|\vec{v}_{shoot}\|         & = \sqrt{{(r \cdot \cos \varphi - s)}^2 + {(r \cdot \sin \varphi)}^2}                                                          \\
-		                            & = \sqrt{r^2\cos^2\varphi - 2rs\cos\varphi + s^2 + r^2\sin^2\varphi}                                                           \\
-		\Aboxed{\|\vec{v}_{shoot}\| & = \sqrt{r^2 - 2rs\cos\varphi + s^2}}      \quad \left(\text{by using the identity $\cos^2\varphi + \sin^2\varphi = 1$}\right) \\
+	\|\vec{v}_{shoot}\|         & = \sqrt{{(r \cdot \cos \varphi - s)}^2 + {(r \cdot \sin \varphi)}^2}                                                          \\
+	& = \sqrt{r^2\cos^2\varphi - 2rs\cos\varphi + s^2 + r^2\sin^2\varphi}                                                           \\
+	\Aboxed{\|\vec{v}_{shoot}\| & = \sqrt{r^2 - 2rs\cos\varphi + s^2}}      \quad \left(\text{by using the identity $\cos^2\varphi + \sin^2\varphi = 1$}\right) \\
 	\end{aligned}
 \]
 
 
-\section{Final result}\label{sec:final_result}
 
-Combining the two results gives the final formula for the shooting vector $(norm, angle)$:
+\chapter{Physical Shooter Variables Calculations}
+
+
+We have calculated in which direction we need to shoot ($\alpha$), and with what horizontal ball speed ($\|\vec{v}_{shoot}\|$); but how does this translate to hood position and flywheel speed?
+
+First, remember we defined $-\theta$ as the angle with which the ball arrives into the goal as a constant. Why? Because this is what allows the trajectory to be clearly defined, and because we have a specific $\theta$ preference! When the goal (hive) is in the up position, it has an angle of $30^\circ$ from horizontal. Well, to minimize the chances of missing, we want to arrive with the angle that maximizes the projected surface area of the goal opening. This is achieved by arriving along the normal of the hive's opening plane (in the $y$ direction, at least: the angle in the $x$ direction only depends on the robot's position and is out of our control); in other words, we want $\theta = 30^\circ$.
+
+Now that this has been clarified, let's answer the initial question in the following two sections.
+
+
+\section{Hood position}
+
+In this chapter, we will need to use 3D vectors (no, this is not pleasant for me either; although it's not \textit{that} bad). In field space, define the following extensions of our previous vectors:
+\begin{itemize}
+	\item $\vec{V}_{ball} = \begin{pmatrix}(\vec{v}_{ball})_x \\ (\vec{v}_{ball})_y \\ (\vec{v})_y\end{pmatrix}$
+	\item $\vec{V}_{robot} = \begin{pmatrix}(\vec{v}_{robot})_x \\ (\vec{v}_{robot})_y \\ 0\end{pmatrix} = \begin{pmatrix}s \\ 0 \\ 0\end{pmatrix}$
+\end{itemize}
+
+Similarly to with our 2D vectors, we can define $\vec{V}_{shoot} = \vec{V}_{ball} - \vec{V}_{robot}$. Thus, $\vec{V}_{shoot} = \begin{pmatrix} r \cdot \cos \varphi - s \\ r \cdot \sin \varphi \\ (\vec{v})_y\end{pmatrix}$. To find the required hood angle $\beta$, we must project $\vec{V}_{shoot}$ onto the plane on which that vector lies and perpendicular to the ground. This yields a 2D vector $\vec{u}$.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+			>=Latex,
+			x={(1cm, 0cm)},
+			y={(0.5cm, 0.35cm)},
+			z={(0cm, 1cm)},
+			vec/.style={->, thick},
+			guide/.style={dashed, gray},
+			every node/.style={font=\small}
+		]
+
+		% --- Coordinates (Vr + Vs = Vb holds exactly) ---
+		\coordinate (R) at (0,0,0);
+		\coordinate (Vr) at (2.0, 0, 0);
+		\coordinate (Vs2) at (2.5, 2.2, 0);
+		\coordinate (Vb2) at (4.5, 2.2, 0);
+		\coordinate (Vs3) at (2.5, 2.2, 2.6);
+		\coordinate (Vb3) at (4.5, 2.2, 2.6);
+
+		% --- Subtle ground plane ---
+		\fill[gray!8] (-0.6,-0.5,0) -- (5.5,-0.5,0) -- (5.5,3.0,0) -- (-0.6,3.0,0) -- cycle;
+
+		% --- Shaded vertical plane containing V_shoot (perpendicular to ground) ---
+		\fill[green!60!black, opacity=0.10] (R) -- (Vs2) -- (Vs3) -- (0,0,2.6) -- cycle;
+		\draw[green!60!black, opacity=0.35, thin] (0,0,2.6) -- (Vs3);
+
+		% --- Axes ---
+		\draw[->, gray!80] (-0.5,0,0) -- (5.4,0,0) node[right] {$x$};
+		\draw[->, gray!80] (0,-0.4,0) -- (0,3.1,0) node[above right] {$y$};
+		\draw[->, gray!80] (0,0,-0.3) -- (0,0,3.3) node[above] {$z$};
+
+		% --- 2D vectors on the ground plane ---
+		\draw[vec, blue] (R) -- (Vr) node[midway, below] {$\vec{V}_{robot}$};
+		\draw[vec, green!60!black] (R) -- (Vs2) node[pos=0.6, above] {$\vec{v}_{shoot}$};
+		\draw[vec, red] (R) -- (Vb2) node[pos=0.75, below left] {$\vec{v}_{ball}$};
+
+		% --- Ground parallelogram guide (shows v_ball = v_robot + v_shoot) ---
+		\draw[guide] (Vr) -- (Vb2);
+		\draw[guide] (Vs2) -- (Vb2);
+
+		% --- Vertical projection lines (height v_y) ---
+		\draw[guide, green!60!black] (Vs2) -- (Vs3) node[pos=0.32, left] {$(\vec{v})_y$};
+		\draw[guide, red] (Vb2) -- (Vb3) node[midway, right] {$(\vec{v})_y$};
+
+		% --- Right angle showing the plane is perpendicular to the ground ---
+		\pic[draw=green!60!black, thick, angle radius=2.8mm] {right angle = R--Vs2--Vs3};
+
+		% --- 3D vectors ---
+		\draw[vec, green!60!black, very thick] (R) -- (Vs3) node[midway, left] {$\vec{V}_{shoot}$};
+		\draw[vec, red, thick] (R) -- (Vb3) node[pos=0.75, below] {$\vec{V}_{ball}$};
+
+		% --- Hood angle beta inside the vertical plane ---
+		\pic[
+			draw=green!60!black,
+			thick,
+			text=green!60!black,
+			"$\beta$",
+			angle radius=0.85cm,
+			angle eccentricity=1.25,
+			pic text options={yshift=-3pt}
+		] {angle = Vs2--R--Vs3};
+
+		% --- Top connector (V_robot as a solid vector arrow) ---
+		\draw[vec, blue] (Vs3) -- (Vb3) node[midway, above] {$\vec{V}_{robot}$};
+
+		% --- Highlighted 2D projection u inside the vertical plane ---
+		\node[green!60!black, font=\scriptsize, align=center] at (1.15, 1.0, 2.15) {vertical plane\\(contains $\vec{u}$)};
+
+		% --- Origin label ---
+		\fill (R) circle (1.5pt);
+		\node[below left] at (R) {$R$};
+
+	\end{tikzpicture}
+	\caption{\textit{3D extension of the velocity vectors in field space.}}
+\end{figure}
+
+Notice that we already know both components of $\vec{u}$. We have $\vec{u} = \begin{pmatrix}\|\vec{v}_{shoot}\| \\ (\vec{v})_y\end{pmatrix}$, and we know the ball needs to exit the shooter going at angle $\arg \vec{u}$ relative to the robot. Thus, the hood angle should be:
 \[
 	\boxed{
-		\vec{v}_{shoot} = \left(
-		\sqrt{r^2 - 2rs\cos\varphi + s^2}, \mathrm{atan2}\left(r\sin\varphi, r\cos \varphi - s\right)
-		\right)
+		\beta = \arg \vec{u} = \mathrm{atan2}\left({(\vec{v})}_y, \|\vec{v}_{shoot}\|\right)
 	}
 \]
-where
+
+
+\section{Virtual Shooting Distance}
+
+To get the flywheel to the right speed, we can use a ``virtual'' shooting distance. The most common technique to get the right flywheel speed wherever the robot is on the field for non-moving shots is to use a lookup that maps goal distance to flywheel speed. This lookup is usually interpolated from measurements made on the field.
+
+We can keep this same idea. Except that instead of feeding the distance to the goal to the lookup, we can feed in a ``virtual shooting distance'' that takes into account robot velocity. The following calculates this shooting distance in order to allow interpolation measurements to be made with a stationary robot.
+
+Call $p = \|\vec{v}_{shoot}\|$. Our objective is to find the virtual shooting distance $\Delta x'$ that corresponds to a 3D ball exit speed (relative to the robot) of $\|\vec{V}_{shoot}\|$. Because $\Delta x'$ was measured with a stationary robot, $\|\vec{V}\,'_{shoot}\| = \|\vec{V}\,'_{ball}\|$. In other words, we are trying to find $\Delta x'$ such that
 \[
-	\begin{gathered}
-		\begin{cases}
-			r                    & = \|\vec{v}_{ball}\| = \Delta x \sqrt{\frac{g}{2 (\Delta x \tan\theta - \Delta y)}} \\
-			s                    & = \|\vec{v}_{robot}\|                                                               \\
-			\varphi              & = \text{angle shooter to goal}                                                      \\
-			\theta               & = \text{vertical shooting angle}                                                    \\
-			\Delta x             & = \text{horizontal distance $\mid goal - shooter \mid$}                             \\
-			\Delta y             & = \text{vertical distance $\mid goal - shooter \mid$}                               \\
-			g                    & = \text{gravitational acceleration } \approx 9.81 \text{ m/s}^2                     \\
-			\vec{v}_{robot}      & = \text{shooter ($\approx$ robot) velocity}                                         \\
-			\arg \vec{v}_{robot} & = 0 \quad\text{by assumption (rotate the coordinate system to make it so)}          \\
-		\end{cases} \\[1ex]
-		\text{\small \textbf{Note:} All quantities are expressed in standard SI units (meters, seconds, radians).}
-	\end{gathered}
+	\begin{aligned}
+		\|\vec{u}\| = \|\vec{V}_{shoot}\| & = \|\vec{V}\,'_{shoot}\| = \|\vec{V}\,'_{ball}\| \\
+		\implies p^2 + {(\vec{v})}^2_y    & = {(r')}^2 + {(\vec{v}\,')}^2_y
+	\end{aligned}
 \]
 
-If you are not able to choose a shooting speed $\|\vec{v}_{shoot}\|$, and instead use a shooting distance $d$ (for example, by interpolating between a few empirically measured shooting distances), the following formula converts shooting speed to shooting distance. Recall the shoot duration $T = \dfrac{\Delta x}{\vec{v}_x}$ where $\vec{v}_x = \|\vec{v}_{ball}\|=r$, so $d = \|\vec{v}_{shoot}\| \cdot T$ gives us:
+First, let's calculate
 \[
-	\boxed{
-		d = \|\vec{v}_{shoot}\| \cdot \frac{\Delta x}{r} = \frac{\Delta x}{r} \cdot \sqrt{r^2 - 2rs\cos\varphi + s^2}
-	}.
+	\begin{aligned}
+		{(\vec{v})}^2_y & = {\left(g\cdot \frac{\Delta x}{r} - r\tan\theta\right)}^2 \quad\text{(by previous calculation)}                            \\
+		                & = g^2\cdot \frac{\Delta x^2}{r^2} - 2g\Delta x\tan \theta  + r^2\tan^2\theta                                                \\
+		                & = \frac{g^2\Delta x^2}{\Delta x^2\cdot\frac{g}{2(\Delta x\tan\theta + \Delta y)}} - 2g\Delta x\tan\theta + r^2 \tan^2\theta \\
+		                & = 2g(\cancel{\Delta x \tan\theta} + \Delta y) - \cancel{2g \Delta x \tan\theta} + r^2 \tan^2\theta                          \\
+		                & = 2g\Delta y + r^2 \tan^2\theta
+	\end{aligned}
 \]
+
+Now, we can continue
+\[
+	\begin{aligned}
+	p^2 + {(\vec{v})}^2_y    & = {(r')}^2 + {(\vec{v}\,')}^2_y \\
+	\implies p^2 + \cancel{2g\Delta y} + r^2\tan^2\theta & = {(r')}^2 + \cancel{2g\Delta y} + {(r')}^2\tan^2\theta \quad \text{(since $\theta'=\theta$ and $\Delta y'=\Delta y$)} \\
+	\implies p^2 + r^2\tan^2\theta & = {(r')}^2\cdot\left(1+\tan^2\theta\right) \\
+	\implies {(r')}^2 & = \frac{p^2 + r^2\tan^2\theta}{1+\tan^2\theta}
+	\end{aligned}
+\]
+Notice that $\tan^2\theta = \frac{\sin^2\theta}{\cos^2\theta} = \frac{1 - \cos^2\theta}{\cos^2\theta} = \frac{1}{\cos^2\theta} - 1$, thus
+\[
+	\begin{aligned}
+		\implies
+		{(r')}^2 & = \cos^2\theta \left(p^2 + r^2\tan^2\theta\right) \\
+		         & = p^2\cos^2\theta + r^2\sin^2\theta
+	\end{aligned}
+\]
+so we have expressed $r'$ as a function of only the moving shot! Let's now achieve our original goal of finding $\Delta x'$:
+\[
+	\begin{aligned}
+	{(r')}^2 & = {\left(\Delta x'\right)}^2 \cdot \frac{g}{2(\Delta x'\tan\theta + \Delta y)} \\
+	\implies  {\left(\Delta x'\right)}^2\cdot g  & = {(r')}^2\cdot 2\left(\Delta x' \tan \theta + \Delta y\right)\\
+	\implies 0 &= {\left(\Delta x'\right)}^2\cdot g - \Delta x'\cdot 2 {(r')}^2 \tan \theta - 2{(r')}^2 \Delta y \\
+	\implies \Delta x' &= \frac{2{(r')}^2\tan\theta \pm \sqrt{4{(r')}^4\tan^2\theta + 4\cdot g \cdot 2{(r')}^2\Delta y}}{2g} \quad \text{(by the quadratic formula)} \\
+	\implies
+	\Aboxed{\Delta x'&=\frac{{(r')}^2\tan\theta + r'\sqrt{{(r')}^2\tan^2\theta + 2g\Delta y}}{g}} \quad \text{($+$ is forced because $\Delta x'\geq0$)}
+	\end{aligned}
+\]
+and we are done.
+
+
+
+\chapter{Final result}\label{chap:final_result}
+
+
+We can finish off with the 3 following formulas:
+\begin{itemize}
+	\item virtual shooting distance to feed into interpolated lookup:
+	      \[
+		      \Delta x' = \frac{{(r')}^2\tan\theta + r'\sqrt{{(r')}^2\tan^2\theta + 2g\Delta y}}{g}
+	      \]
+	\item shooter (preferably, turret) angle to shoot towards: $\alpha = \mathrm{atan2}\left(r\sin\varphi, r\cos \varphi - s\right)$
+	\item hood position (angle at which the balls leave the hood): $\beta = \mathrm{atan2}\left({(\vec{v})}_y, p\right)$
+\end{itemize}
+where
+\[
+	\begin{cases}
+	r' 					 & = \sqrt{p^2\cos^2\theta + r^2\sin^2\theta} \\
+	p 			    	 & = \|\vec{v}_{shoot}\| = \sqrt{r^2 - 2rs\cos\varphi + s^2} \\
+	r                    & = \|\vec{v}_{ball}\| = \Delta x \sqrt{\frac{g}{2 (\Delta x \tan\theta + \Delta y)}} \\
+	s                    & = \|\vec{v}_{robot}\|                                                               \\
+	(\vec{v})_y & = \left(g\cdot \frac{\Delta x}{r} - r\tan\theta\right)  \\
+	\varphi              & = \text{angle shooter to goal}                                                      \\
+	\theta               & = \text{ball arrival angle $= 30^\circ$}                                                    \\
+	\Delta x             & = \text{horizontal distance $\lvert goal - shooter \rvert$}                             \\
+	\Delta y             & = \text{vertical distance $\lvert goal - shooter \rvert$}                               \\
+	g                    & = \text{gravitational acceleration } \approx 9.81 \text{ m/s}^2                     \\
+	\vec{v}_{robot}      & = \text{shooter ($\approx$ robot) velocity}                                         \\
+	\arg \vec{v}_{robot} & = 0 \quad\text{by assumption}          \\
+	\end{cases}
+\]
+\textbf{Note:} Because we assume $\arg \vec{v}_{robot} = 0$, rotate \textbf{every} input vector and angle by $-\arg\vec{v}_{robot}$ before applying these formulas (and add $\arg\vec{v}_{robot}$ back to $\alpha$ to convert the shooting angle back to field coordinates).
 
 \end{document}
